@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeJam — Interview Session</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css">
+</head>
+<body>
+<header>
+<h1>Интервью — VibeJam</h1>
+</header>
+
+<div class="container">
+<div class="left">
+<h2>Чат с интервьюером</h2>
+<div id="chat-log" class="chat-log"></div>
+<textarea id="chat-input" placeholder="Напишите сообщение..."></textarea>
+<button id="send-chat">Отправить</button>
+</div>
+
+<div class="right">
+<h2>Редактор кода</h2>
+<textarea id="code-editor"># Пример: реализуйте функцию биба бьет бобу по бопе</textarea>
+<div class="tests">
+<h3>Видимые тесты</h3>
+<pre id="visible-tests">
+[1] input: 2 -> expected: 4
+[2] input: 5 -> expected: 10</pre>
+<button id="run-tests">Запустить тесты</button>
+<div id="test-results"></div>
+</div>
+
+<div class="progress">
+<label>Прогресс:</label>
+<progress id="progress" max="100" value="0"></progress>
+</div>
+
+</div>
+</div>
+
+<div class="report">
+<h2>Итог от интервьюера</h2>
+<div id="interviewer-output"></div>
+<a id="to-report" href="report.html" class="btn">Посмотреть финальный отчет</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/python/python.min.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/chat.js"></script>
+<script>
+const apiBaseURL = "http://127.0.0.1:8000";
+
+document.addEventListener('DOMContentLoaded', () => {
+const sendBtn = document.getElementById('send-chat');
+const chatInput = document.getElementById('chat-input');
+const chatLog = document.getElementById('chat-log');
+
+sendBtn.addEventListener('click', async () => {
+const text = chatInput.value.trim();
+if(!text) return;
+chatLog.innerHTML += `<div class=\"msg user\"><strong>Вы:</strong> ${escapeHtml(text)}</div>`;
+chatInput.value = '';
+
+try{
+const res = await fetch(`${apiBaseURL}/api/chat`, {
+method: 'POST',
+headers: {'Content-Type':'application/json'},
+body: JSON.stringify({message: text, session_id: 'local-session'})
+});
+const data = await res.json();
+chatLog.innerHTML += `<div class=\"msg bot\"><strong>Интервьюер:</strong> ${escapeHtml(data.reply)}</div>`;
+chatLog.scrollTop = chatLog.scrollHeight;
+}catch(e){
+console.error(e);
+chatLog.innerHTML += `<div class=\"msg bot\"><strong>Интервьюер:</strong> Ошибка соединения с сервером.</div>`;
+}
+});
+});
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
