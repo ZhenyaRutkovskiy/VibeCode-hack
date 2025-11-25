@@ -4,6 +4,7 @@ bibas and bobas two dolboebas
 - python3 -m venv venv
 - source venv/bin/activate
 - pip install -r backend/requirements.txt
+- cd backend
 - uvicorn app.main:app --reload --port 8000
 - cd frontend
 - python3 -m http.server 5500
