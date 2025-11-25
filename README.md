@@ -1,2 +1,11 @@
 # VibeCode-hack
 bibas and bobas two dolboebas
+# how to run the site
+python3 -m venv venv
+source venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn app.main:app --reload --port 8000
+cd frontend
+python3 -m http.server 5500
+
+site: http://127.0.0.1:5500
