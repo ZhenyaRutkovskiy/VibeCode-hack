@@ -1,0 +1,13 @@
+{
+  "id": "problem1",
+  "description": "Сумма двух чисел. На вход два целых, вывести их сумму.",
+  "visible_tests": [
+    {"input": "1 2\n", "expected": "3\n"},
+    {"input": "10 5\n", "expected": "15\n"}
+  ],
+  "hidden_tests": [
+    {"input": "1000000000 1000000000\n", "expected": "2000000000\n"},
+    {"input": "-5 3\n", "expected": "-2\n"}
+  ],
+  "time_limit_seconds": 2
+}
