@@ -1,18 +1,17 @@
-from fastapi import FastAPI, HTTPException, Header, Depends, Response, Cookie
-import os
 import json
-from pathlib import Path
-from datetime import datetime, timedelta
+import os
 import uuid
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Dict, List
+
+from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import List, Dict
 
-
-from .schemas import ChatRequest, RunCodeRequest
 from .problems_manager.code_run_and_check.req_run_code import router as run_router
 from .problems_manager.get_task_manager.req_get_task import router as task_router
-
+from .schemas import ChatRequest, RunCodeRequest
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
@@ -193,10 +192,13 @@ def is_session_valid(sid: str):
         return False
 
 
-def verify_admin(admin_session: str = Cookie(None)):
-    if not admin_session:
-        raise HTTPException(status_code=401, detail="Missing admin session cookie")
-    if not is_session_valid(admin_session):
+def verify_admin(auth: str = Header(None, alias="Authorization")):
+    if not auth or not auth.lower().startswith("bearer "):
+        raise HTTPException(
+            status_code=401, detail="Missing or invalid Authorization header"
+        )
+    token = auth.split(" ")[1]
+    if not is_session_valid(token):
         raise HTTPException(status_code=401, detail="Invalid or expired admin session")
     return True
 
@@ -279,22 +281,23 @@ async def admin_upload_tasks(tasks_list: List[Dict], ok: bool = Depends(verify_a
 
 
 @app.post("/api/admin/login")
-async def admin_login(payload: Dict, response: Response):
+async def admin_login(payload: Dict):
     username = payload.get("username") if isinstance(payload, dict) else None
     pwd = payload.get("password") if isinstance(payload, dict) else None
     if not username or not pwd or username != ADMIN_USERNAME or pwd != ADMIN_PASSWORD:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=400, detail="Invalid credentials")
     sid, expires = create_session()
-    response.set_cookie(key="admin_session", value=sid, httponly=True, samesite="lax")
-    return {"status": "ok", "expires_at": expires}
+    return {"status": "ok", "token": sid, "expires_at": expires}
 
 
 @app.post("/api/admin/logout")
-async def admin_logout(admin_session: str = Cookie(None), response: Response = None):
-    if not admin_session:
-        raise HTTPException(status_code=400, detail="Missing admin session cookie")
-    ok = invalidate_session(admin_session)
-    response.set_cookie(key="admin_session", value="", expires=0)
+async def admin_logout(auth: str = Header(None, alias="Authorization")):
+    if not auth or not auth.lower().startswith("bearer "):
+        raise HTTPException(
+            status_code=400, detail="Missing or invalid Authorization header"
+        )
+    token = auth.split(" ")[1]
+    ok = invalidate_session(token)
     return {"status": "ok", "invalidated": ok}
 
 
