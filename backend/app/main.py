@@ -1,28 +1,27 @@
-"""
-backend/app/main.py
+from fastapi import FastAPI, HTTPException, Header, Depends, Response, Cookie
+import os
+import json
+from pathlib import Path
+from datetime import datetime, timedelta
+import uuid
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from typing import List, Dict
 
-Простейший mock-backend для VibeJam (FastAPI).
-Эндпойнты:
- - POST /api/chat       -> обработчик чата (mock-ответ)
- - GET  /api/task/{id}  -> возвращает тестовое задание (mock)
- - POST /api/run_code   -> mock-раннер (НЕ выполняет код, даёт упрощённую проверку)
-
-Важно: в реальном приложении исполнение пользовательского кода должно происходить
-в изолированном sandbox (Docker, Judge0 и т.д.). Этот файл предназначен только
-для локальной разработки и демонстрации фронтенда.
-"""
-
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header, Depends
+import os
+import json
+from pathlib import Path
+from datetime import datetime, timedelta
+import uuid
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict
 
 app = FastAPI(title="VibeJam Mock API")
-
-# Разрешить CORS (полезно при разработке фронтенда на другом порту)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # для продакшна сузьте список хостов
+    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -58,6 +57,171 @@ TASKS = {
     }
 }
 
+# Filesystem storage (backend/data/tasks.json and backend/data/results.json)
+BASE_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = BASE_DIR / 'data'
+TASKS_FILE = DATA_DIR / 'tasks.json'
+RESULTS_FILE = DATA_DIR / 'results.json'
+
+
+def ensure_data_dir():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not TASKS_FILE.exists():
+        with TASKS_FILE.open('w', encoding='utf-8') as f:
+            json.dump(list(TASKS.values()), f, ensure_ascii=False, indent=2)
+    if not RESULTS_FILE.exists():
+        with RESULTS_FILE.open('w', encoding='utf-8') as f:
+            json.dump([], f, ensure_ascii=False, indent=2)
+
+
+def load_tasks_from_file():
+    global TASKS
+    try:
+        if TASKS_FILE.exists():
+            with TASKS_FILE.open('r', encoding='utf-8') as f:
+                arr = json.load(f)
+                normalized = []
+                for t in arr:
+                    nt = normalize_task(t)
+                    if nt:
+                        normalized.append(nt)
+                TASKS = { t.get('id'): t for t in normalized if t.get('id') }
+    except Exception:
+        pass
+        pass
+
+
+def save_tasks_to_file():
+    ensure_data_dir()
+    with TASKS_FILE.open('w', encoding='utf-8') as f:
+        json.dump(list(TASKS.values()), f, ensure_ascii=False, indent=2)
+
+
+def load_results_from_file():
+    try:
+        if RESULTS_FILE.exists():
+            with RESULTS_FILE.open('r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception:
+        return []
+    return []
+
+
+def append_result_to_file(entry: dict):
+    ensure_data_dir()
+    results = load_results_from_file() or []
+    results.append(entry)
+    with RESULTS_FILE.open('w', encoding='utf-8') as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+
+
+def _ensure_tests_list(tests):
+    if not isinstance(tests, list):
+        return []
+    out = []
+    for i, it in enumerate(tests):
+        if not isinstance(it, dict):
+            continue
+        tid = it.get('id') or f"test-{i+1}"
+        inp = it.get('input') if 'input' in it else it.get('stdin', '')
+        exp = it.get('expected') if 'expected' in it else it.get('output', '')
+        out.append({'id': str(tid), 'input': str(inp), 'expected': str(exp)})
+    return out
+
+
+def normalize_task(raw: Dict):
+    if not isinstance(raw, dict):
+        return None
+    tid = raw.get('id') or raw.get('title') or uuid.uuid4().hex
+    title = raw.get('title') or str(tid)
+    description = raw.get('description') or ''
+    try:
+        time_limit_seconds = int(raw.get('time_limit_seconds') or raw.get('time_limit') or 1)
+    except Exception:
+        time_limit_seconds = 1
+    try:
+        memory_limit_mb = int(raw.get('memory_limit_mb') or raw.get('memory_limit') or 64)
+    except Exception:
+        memory_limit_mb = 64
+    checker_type = raw.get('checker_type') or 'custom'
+    # prefer `stack` field for allowed languages; fall back to `languages`
+    stack = raw.get('stack') or raw.get('languages') or []
+    visible_tests = _ensure_tests_list(raw.get('visible_tests') or raw.get('tests') or [])
+    hidden_tests = _ensure_tests_list(raw.get('hidden_tests') or [])
+    return {
+        'id': str(tid),
+        'title': title,
+        'description': description,
+        'time_limit_seconds': time_limit_seconds,
+        'memory_limit_mb': memory_limit_mb,
+        'checker_type': checker_type,
+        'languages': languages,
+        'stack': stack,
+        'visible_tests': visible_tests,
+        'hidden_tests': hidden_tests,
+    }
+
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "adminpass")
+SESSION_TTL_SECONDS = int(os.getenv("ADMIN_SESSION_TTL", str(60 * 60 * 24)))
+ADMIN_SESSIONS_FILE = DATA_DIR / 'admin_sessions.json'
+
+
+def load_sessions_from_file():
+    try:
+        if ADMIN_SESSIONS_FILE.exists():
+            with ADMIN_SESSIONS_FILE.open('r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception:
+        return {}
+    return {}
+
+
+def save_sessions_to_file(sessions: dict):
+    ensure_data_dir()
+    with ADMIN_SESSIONS_FILE.open('w', encoding='utf-8') as f:
+        json.dump(sessions, f, ensure_ascii=False, indent=2)
+
+
+def create_session(ttl_seconds: int = SESSION_TTL_SECONDS):
+    sessions = load_sessions_from_file()
+    sid = uuid.uuid4().hex
+    expires = (datetime.utcnow() + timedelta(seconds=ttl_seconds)).isoformat() + 'Z'
+    sessions[sid] = expires
+    save_sessions_to_file(sessions)
+    return sid, expires
+
+
+def invalidate_session(sid: str):
+    sessions = load_sessions_from_file()
+    if sid in sessions:
+        sessions.pop(sid)
+        save_sessions_to_file(sessions)
+        return True
+    return False
+
+
+def is_session_valid(sid: str):
+    if not sid:
+        return False
+    sessions = load_sessions_from_file()
+    exp = sessions.get(sid)
+    if not exp:
+        return False
+    try:
+        exp_dt = datetime.fromisoformat(exp.replace('Z', '+00:00'))
+        return datetime.utcnow() < exp_dt
+    except Exception:
+        return False
+
+
+def verify_admin(admin_session: str = Cookie(None)):
+    if not admin_session:
+        raise HTTPException(status_code=401, detail="Missing admin session cookie")
+    if not is_session_valid(admin_session):
+        raise HTTPException(status_code=401, detail="Invalid or expired admin session")
+    return True
+
 
 @app.get("/")
 async def root():
@@ -66,13 +230,7 @@ async def root():
 
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
-    """
-    Mock-обработчик чата.
-    Возвращает простое эхо и короткую подсказку.
-    В реальной системе это проксирует запрос к Scibox/OpenAI LLM.
-    """
     text = req.message.strip()
-    # Простая логика для демонстрации: если в сообщении есть слово 'hint', даём hint.
     if "hint" in text.lower() or "подсказ" in text.lower():
         reply = "Подсказка: проверьте, что ваша функция корректно обрабатывает граничные случаи."
     else:
@@ -82,9 +240,6 @@ async def chat(req: ChatRequest):
 
 @app.get("/api/task/{task_id}")
 async def get_task(task_id: str):
-    """
-    Возвращает задачу с видимыми тестами.
-    """
     task = TASKS.get(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -93,37 +248,25 @@ async def get_task(task_id: str):
 
 @app.post("/api/run_code")
 async def run_code(req: RunCodeRequest):
-    """
-    MOCK runner:
-    - НЕ выполняет код;
-    - использует простую эвристику для оценки (проверяет наличие 'solution' и умножения);
-    - формирует список результатов для видимых и скрытых тестов.
-    """
     task = TASKS.get(req.task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
-
     code = (req.code or "").lower()
-
     results = []
-    # Эвристика: считаем тест пройденным, если в коде встречается 'solution' и '*'
     heuristic_pass = ("solution" in code) and ("*" in code or "return x*2" in code)
-
-    for t in task["visible_tests"] + task["hidden_tests"]:
+    for t in (task.get("visible_tests", []) or []) + (task.get("hidden_tests", []) or []):
+        expected = t.get('expected', '')
+        tid = t.get('id') or str(uuid.uuid4().hex)
         if heuristic_pass:
             passed = True
-            stdout = t["expected"]
+            stdout = expected
         else:
             passed = False
             stdout = ""
-        results.append({"test_id": t["id"], "passed": passed, "stdout": stdout})
-
+        results.append({"test_id": tid, "passed": passed, "stdout": stdout})
     interviewer_comment = "Mock-анализ: проверьте корректность граничных случаев и читаемость кода."
-
-    # Подсчёт пройденных видимых тестов (для фронтенда)
     total_passed = sum(1 for r in results if r["passed"])
     total_tests = len(results)
-
     return {
         "results": results,
         "total_passed": total_passed,
@@ -132,8 +275,87 @@ async def run_code(req: RunCodeRequest):
     }
 
 
-# --- Запуск через 'uvicorn backend.app.main:app --reload --port 8000' ---
+ensure_data_dir()
+load_tasks_from_file()
+
+
+@app.post('/api/admin/tasks')
+async def admin_upload_tasks(tasks_list: List[Dict], ok: bool = Depends(verify_admin)):
+    global TASKS
+    new = {}
+    for raw in tasks_list:
+        t = normalize_task(raw)
+        if not t:
+            continue
+        new[t['id']] = t
+    TASKS = new
+    try:
+        save_tasks_to_file()
+    except Exception:
+        pass
+    return {"status": "ok", "tasks_count": len(TASKS)}
+
+
+@app.post('/api/admin/login')
+async def admin_login(payload: Dict, response: Response):
+    username = payload.get('username') if isinstance(payload, dict) else None
+    pwd = payload.get('password') if isinstance(payload, dict) else None
+    if not username or not pwd or username != ADMIN_USERNAME or pwd != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail='Invalid credentials')
+    sid, expires = create_session()
+    response.set_cookie(key='admin_session', value=sid, httponly=True, samesite='lax')
+    return {"status": "ok", "expires_at": expires}
+
+
+@app.post('/api/admin/logout')
+async def admin_logout(admin_session: str = Cookie(None), response: Response = None):
+    if not admin_session:
+        raise HTTPException(status_code=400, detail='Missing admin session cookie')
+    ok = invalidate_session(admin_session)
+    response.set_cookie(key='admin_session', value='', expires=0)
+    return {"status": "ok", "invalidated": ok}
+
+
+@app.get('/api/admin/tasks')
+async def admin_list_tasks(ok: bool = Depends(verify_admin)):
+    try:
+        if TASKS_FILE.exists():
+            with TASKS_FILE.open('r', encoding='utf-8') as f:
+                data = json.load(f)
+                return data
+    except Exception:
+        pass
+    return list(TASKS.values())
+
+
+@app.get('/api/admin/results')
+async def admin_get_results(ok: bool = Depends(verify_admin)):
+    try:
+        return load_results_from_file()
+    except Exception:
+        sample = []
+        for i, (tid, t) in enumerate(TASKS.items()):
+            sample.append({
+                "candidate": f"Кандидат {i+1}",
+                "task_id": tid,
+                "total_passed": 1,
+                "total_tests": (len(t.get('visible_tests', [])) + len(t.get('hidden_tests', []))) or 2,
+                "interviewer_comment": "Mock result from admin endpoint",
+                "timestamp": "2025-01-01T00:00:00Z"
+            })
+        return sample
+
+
+@app.post('/api/admin/results')
+async def admin_store_results(results: List[Dict], ok: bool = Depends(verify_admin)):
+    now = datetime.utcnow().isoformat() + 'Z'
+    for r in results:
+        if 'timestamp' not in r:
+            r['timestamp'] = now
+        append_result_to_file(r)
+    return {"status": "ok", "stored": len(results)}
+
+
 if __name__ == "__main__":
     import uvicorn
-
     uvicorn.run("backend.app.main:app", host="0.0.0.0", port=8000, reload=True)

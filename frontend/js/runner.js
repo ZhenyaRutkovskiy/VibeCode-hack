@@ -1,4 +1,4 @@
-const apiBaseURL = "http://127.0.0.1:8000";
+const apiBaseURL = window.API_BASE || window.API_BASE_GLOBAL || "http://127.0.0.1:8000";
 
 document.addEventListener('DOMContentLoaded', () => {
     const runBtn = document.getElementById('run-tests');
@@ -16,16 +16,27 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsBox.innerHTML = '<div class="test-result loading"><i class="fas fa-spinner fa-spin"></i> Запуск тестов...</div>';
 
         try {
-            const res = await fetch(`${apiBaseURL}/api/run_code`, {
-                method: 'POST',
-                headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({
+            const payload = JSON.stringify({
                     session_id: 'local-session', 
                     task_id: 'task-1', 
                     code: code, 
                     language: language
-                })
-            });
+                });
+
+            const fetchPromise = (typeof window !== 'undefined' && typeof window.authFetchGlobal === 'function') ?
+                window.authFetchGlobal('/api/run_code', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: payload
+                }) :
+                fetch(`${apiBaseURL}/api/run_code`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {'Content-Type':'application/json'},
+                    body: payload
+                });
+
+            const res = await fetchPromise;
             
             if (!res.ok) {
                 throw new Error(`HTTP error! status: ${res.status}`);

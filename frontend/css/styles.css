@@ -574,3 +574,32 @@ footer {
     -webkit-text-fill-color: initial !important;
     background-clip: initial !important;
 }
+
+/* Table styling for admin data tables */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+.data-table thead th {
+    text-align: left;
+    padding: 10px;
+    background: rgba(248,247,255,0.9);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+}
+.data-table tbody td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+.data-table tbody tr:nth-child(even) {
+    background: linear-gradient(90deg, rgba(248,247,255,0.6), rgba(255,255,255,0.6));
+}
+.data-table tbody tr:hover {
+    background: linear-gradient(90deg, rgba(249,243,255,0.9), rgba(255,250,252,0.9));
+}
+
+.test-result:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
