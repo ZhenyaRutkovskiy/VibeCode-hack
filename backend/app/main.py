@@ -17,6 +17,9 @@ import uuid
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict
+from schemas import ChatRequest
+from problems_manager.code_run_and_check.req_run_code import router as run_router
+from problems_manager.get_task_manager.req_get_task import router as task_router
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
@@ -27,35 +30,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-# Pydantic-модели запросов
-class ChatRequest(BaseModel):
-    session_id: str
-    message: str
-
-
-class RunCodeRequest(BaseModel):
-    session_id: str
-    task_id: str
-    code: str
-    language: str
-
-
-# Mock-хранилище задач
-TASKS = {
-    "task-1": {
-        "id": "task-1",
-        "title": "Удвоить число",
-        "description": "Реализуйте функцию solution(x), возвращающую x * 2",
-        "visible_tests": [
-            {"id": "t1", "input": "2", "expected": "4"},
-            {"id": "t2", "input": "5", "expected": "10"},
-        ],
-        "hidden_tests": [
-            {"id": "h1", "input": "100", "expected": "200"},
-        ],
-    }
-}
+# Pydantic-модель `ChatRequest` и TASKS вынесены в `app.schemas`
+# Подключаем роутеры, перенесённые в отдельные модули
+app.include_router(run_router)
+app.include_router(task_router)
 
 # Filesystem storage (backend/data/tasks.json and backend/data/results.json)
 BASE_DIR = Path(__file__).resolve().parents[1]
