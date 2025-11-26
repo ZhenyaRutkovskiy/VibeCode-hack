@@ -1,5 +1,7 @@
 from fastapi import APIRouter, HTTPException
-from backend.app.schemas import RunCodeRequest
+from pydantic import BaseModel
+
+from backend.app.problems_manager.get_task_manager.load_task import get_path
 
 import os
 import shutil
@@ -9,47 +11,72 @@ import json
 import pathlib
 
 APP_ROOT = pathlib.Path(__file__).resolve().parent.parent
-TASKS_DIR = APP_ROOT / "get_task_manager"
 
 # Конфигурация Docker
-DOCKER_IMAGE = "sandbox-python:latest"
-DOCKER_CPU = "0.5"        # --cpus
-DOCKER_MEMORY = "256m"    # --memory
+DOCKER_IMAGES = {
+    'python': "sandbox-python:latest",
+    'cpp': "sandbox-cpp:latest"
+}
+
+DOCKER_CPU = "0.5"
+DOCKER_MEMORY = "256m"
 DOCKER_PIDS_LIMIT = "64"
 
-
 router = APIRouter(prefix="/api", tags=["run"])
+
+
+class RunCodeRequest(BaseModel):
+    session_id: str
+    task_id: str
+    code: str
+    language: str
+
 
 @router.post("/run_code")
 async def run_code(req: RunCodeRequest):
     """
     Минимальная рабочая версия запуска кода в Docker
     """
+    print(req)
+
     try:
         code = req.code
-        task_id = 'problem1'#req.task_id
+        task_id = 0  # req.task_id
+        language = req.language.lower()  # Получаем язык
 
-        print(code)
+        print(f"Running {language} code for task {task_id}")  # DEBUG
 
         if not code:
             raise HTTPException(status_code=400, detail="No code provided")
 
-        print(f"Running code for task {task_id}")  # DEBUG
+        # Выбираем Docker образ в зависимости от языка
+        docker_image = DOCKER_IMAGES.get(language)
+        if not docker_image:
+            raise HTTPException(status_code=400, detail=f"Unsupported language: {language}")
 
         tmp_dir = pathlib.Path(os.getcwd()) / "sandbox_temp" / str(uuid.uuid4())
         tmp_dir.mkdir(parents=True, exist_ok=True)
 
         try:
-            # ----- сохраняем код -----
-            code_path = tmp_dir / "code.py"
+            # ----- сохраняем код с правильным расширением -----
+            if language == 'python':
+                code_path = tmp_dir / "code.py"
+            elif language == 'cpp':
+                code_path = tmp_dir / "code.cpp"
+            else:
+                code_path = tmp_dir / "code.py"  # fallback
+
             code_path.write_text(code)
 
             # ----- копируем problem.json -----
-            task_file = TASKS_DIR / f"{task_id}.json"
+            task_file = APP_ROOT.parent.parent.parent / (get_path(task_id) + 'problem.json')
+            task_checker_file = APP_ROOT.parent.parent.parent / (get_path(task_id) + 'checker.py')
+
             if not task_file.exists():
                 raise HTTPException(status_code=404, detail="task not found")
 
             shutil.copy(task_file, tmp_dir / "problem.json")
+            shutil.copy(task_checker_file, tmp_dir / "checker.py")
 
             # ----- собираем docker-команду -----
             cmd = [
@@ -60,7 +87,7 @@ async def run_code(req: RunCodeRequest):
                 "--network", "none",
                 "--security-opt", "no-new-privileges",
                 "-v", f"{str(tmp_dir)}:/app:rw",
-                DOCKER_IMAGE
+                docker_image  # Используем выбранный образ
             ]
 
             print(f"Running command: {' '.join(cmd)}")  # DEBUG
@@ -87,9 +114,19 @@ async def run_code(req: RunCodeRequest):
                 result = json.loads(proc.stdout)
                 print('res: ', result, '\n\n')
 
-                all_tests = result["visible_results"] + result["hidden_results"]
+                # Обрабатываем ошибку компиляции для C++
+                if "compilation_error" in result:
+                    return {
+                        "results": [],
+                        "total_passed": 0,
+                        "total_tests": 0,
+                        "interviewer_comment": f"Ошибка компиляции: {result['compilation_error']}",
+                        "compilation_error": result["compilation_error"]
+                    }
+
+                all_tests = result.get("visible_results", []) + result.get("hidden_results", [])
                 total_tests = len(all_tests)
-                total_passed = sum(1 for test in all_tests if test["passed"])
+                total_passed = sum(1 for test in all_tests if test.get("passed", False))
 
                 if total_passed == total_tests:
                     interviewer_comment = "Все тесты пройдены"
@@ -101,22 +138,17 @@ async def run_code(req: RunCodeRequest):
                     "total_passed": total_passed,
                     "total_tests": total_tests,
                     "interviewer_comment": interviewer_comment,
+                    "language": language
                 }
 
             except Exception as e:
                 print(f"JSON parse error: {e}")  # DEBUG
-                # result = {
-                #     "error": "parse_error",
-                #     "stdout": proc.stdout,
-                #     "stderr": proc.stderr,
-                #     "returncode": proc.returncode
-                # }
-
                 result = {
-                    "results": all_tests,
-                    "total_passed": total_passed,
-                    "total_tests": total_tests,
-                    "interviewer_comment": interviewer_comment,
+                    "results": [],
+                    "total_passed": 0,
+                    "total_tests": 0,
+                    "interviewer_comment": f"Ошибка обработки результатов: {str(e)}",
+                    "language": language
                 }
 
             return result

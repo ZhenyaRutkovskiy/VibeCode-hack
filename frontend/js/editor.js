@@ -39,11 +39,8 @@ window.addEventListener('load', () => {
 
     function setSampleCode(language) {
         const samples = {
-            python: `def solution(x):
-    return x * 2
-
-print(solution(2))
-print(solution(5))`,
+            python: `a, b = map(int, input().split())
+print(a + b)`,
             
             java: `public class Solution {
     public static int solution(int x) {
@@ -64,8 +61,10 @@ int solution(int x) {
 }
 
 int main() {
-    cout << solution(2) << endl;
-    cout << solution(5) << endl;
+    int a, b;
+    cin >> a >> b;
+
+    cout << a + b << endl;
     return 0;
 }`,
             

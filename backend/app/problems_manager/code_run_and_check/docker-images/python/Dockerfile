@@ -9,7 +9,7 @@ RUN useradd -m -u ${UID} -s /bin/bash ${UNAME} || true
 WORKDIR /app
 
 # копируем тест-раннер внутрь образа
-COPY run_tests.py /usr/local/bin/run_tests.py
+COPY ../run_tests.py /usr/local/bin/run_tests.py
 RUN chmod +x /usr/local/bin/run_tests.py
 
 # запускаем под несистемным пользователем
