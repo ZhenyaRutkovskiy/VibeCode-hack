@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const endInterviewBtn = document.getElementById("end-interview");
   const chatToggle = document.getElementById("chat-toggle");
   const chatContent = document.getElementById("chat-content");
+  const themeToggle = document.getElementById("theme-toggle");
 
   if (endInterviewBtn) {
     endInterviewBtn.addEventListener("click", function () {
@@ -20,6 +21,8 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
+
+  // Theme toggle functionality is now handled in api.js automatically
 
   function showEndInterviewModal() {
     const modal = document.createElement("div");

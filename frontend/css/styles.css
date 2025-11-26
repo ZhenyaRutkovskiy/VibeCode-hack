@@ -1,3 +1,4 @@
+:root,
 :root {
     --primary: #8b5fbf;
     --primary-light: #9d69d4;
@@ -14,6 +15,72 @@
     --shadow: 0 8px 25px rgba(139, 95, 191, 0.15);
     --radius: 16px;
     --gradient: linear-gradient(135deg, #8b5fbf 0%, #ff6b9d 50%, #9d69d4 100%);
+    --bg-gradient: linear-gradient(
+        135deg,
+        #f8f7ff 0%,
+        #f0ebff 50%,
+        #f8f7ff 100%
+    );
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --header-bg: rgba(255, 255, 255, 0.95);
+    --input-bg: #ffffff;
+    --code-bg: #f7fafc;
+}
+
+[data-theme="light"] {
+    --primary: #8b5fbf;
+    --primary-light: #9d69d4;
+    --primary-dark: #7a4ba8;
+    --secondary: #f8f7ff;
+    --accent: #ff6b9d;
+    --accent-light: #ff85b3;
+    --danger: #ff4757;
+    --warning: #ffa502;
+    --success: #2ed573;
+    --text: #2d3748;
+    --text-light: #718096;
+    --border: #e9d8fd;
+    --shadow: 0 8px 25px rgba(139, 95, 191, 0.15);
+    --radius: 16px;
+    --gradient: linear-gradient(135deg, #8b5fbf 0%, #ff6b9d 50%, #9d69d4 100%);
+    --bg-gradient: linear-gradient(
+        135deg,
+        #f8f7ff 0%,
+        #f0ebff 50%,
+        #f8f7ff 100%
+    );
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --header-bg: rgba(255, 255, 255, 0.95);
+    --input-bg: #ffffff;
+    --code-bg: #f7fafc;
+}
+
+[data-theme="dark"] {
+    --primary: #9d69d4;
+    --primary-light: #b17fe0;
+    --primary-dark: #8b5fbf;
+    --secondary: #2d3748;
+    --accent: #ff85b3;
+    --accent-light: #ffa0c7;
+    --danger: #ff6b7a;
+    --warning: #ffb347;
+    --success: #4ade80;
+    --text: #f7fafc;
+    --text-light: #cbd5e0;
+    --border: #4a5568;
+    --shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    --radius: 16px;
+    --gradient: linear-gradient(135deg, #9d69d4 0%, #ff85b3 50%, #b17fe0 100%);
+    --bg-gradient: linear-gradient(
+        135deg,
+        #1a202c 0%,
+        #2d3748 50%,
+        #1a202c 100%
+    );
+    --card-bg: rgba(45, 55, 72, 0.95);
+    --header-bg: rgba(45, 55, 72, 0.95);
+    --input-bg: #2d3748;
+    --code-bg: #1a202c;
 }
 
 * {
@@ -30,8 +97,11 @@ body {
         sans-serif;
     line-height: 1.6;
     color: var(--text);
-    background: linear-gradient(135deg, #f8f7ff 0%, #f0ebff 50%, #f8f7ff 100%);
+    background: var(--bg-gradient);
     min-height: 100vh;
+    transition:
+        background 0.3s ease,
+        color 0.3s ease;
 }
 
 .container {
@@ -41,13 +111,14 @@ body {
 }
 
 header {
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--header-bg);
     backdrop-filter: blur(20px);
     padding: 1.5rem 2rem;
     box-shadow: var(--shadow);
     border-radius: var(--radius);
     margin-bottom: 2rem;
     display: flex;
+    transition: background 0.3s ease;
     justify-content: space-between;
     align-items: center;
     border: 1px solid var(--border);
@@ -88,8 +159,79 @@ header h1 {
 }
 
 .btn:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     box-shadow: 0 12px 30px rgba(139, 95, 191, 0.25);
+}
+
+/* Input styles for theme support */
+input,
+textarea,
+select {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 95, 191, 0.1);
+}
+
+/* Card styles for theme support */
+.card,
+.editor-section,
+.chat-section,
+.task-display {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    transition: background 0.3s ease;
+}
+
+/* Code editor background */
+.CodeMirror {
+    background: var(--code-bg) !important;
+    color: var(--text) !important;
+    transition:
+        background 0.3s ease,
+        color 0.3s ease;
+}
+
+/* Test results and other content areas */
+.test-result,
+.msg {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* Theme toggle button specific styles */
+#theme-toggle {
+    min-width: 44px;
+    height: 44px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#theme-toggle:hover {
+    transform: scale(1.05);
+    background: var(--primary-light) !important;
+}
+
+#theme-toggle:active {
+    transform: scale(0.95);
 }
 
 .btn-secondary {
@@ -710,4 +852,71 @@ footer {
 .test-result:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+/* Force dark theme styles */
+[data-theme="dark"] body {
+    background: var(--bg-gradient) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] .container {
+    background: transparent;
+}
+
+[data-theme="dark"] header {
+    background: var(--header-bg) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] .editor-section,
+[data-theme="dark"] .chat-section,
+[data-theme="dark"] .task-display {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] .CodeMirror {
+    background: var(--code-bg) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+    background: var(--input-bg) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
+[data-theme="dark"] .test-result,
+[data-theme="dark"] .msg {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
+[data-theme="dark"] .hero {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] .card {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] .report {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] main {
+    background: transparent;
+    color: var(--text) !important;
+}
+
+[data-theme="dark"] section {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
 }

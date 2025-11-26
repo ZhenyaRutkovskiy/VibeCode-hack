@@ -122,6 +122,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateAuthUI();
 
+  // Theme toggle functionality is now handled in api.js automatically
+
   adminLoginBtn.addEventListener("click", async () => {
     const username = adminUsernameInput ? adminUsernameInput.value.trim() : "";
     const pwd = adminPasswordInput ? adminPasswordInput.value.trim() : "";
