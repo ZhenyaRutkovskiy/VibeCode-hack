@@ -2,7 +2,7 @@
 // Exposes `window.API_PORT`, `window.API_BASE` and `window.authFetchGlobal`.
 (function(){
     // Default port for backend API — change here to affect all frontend scripts.
-    const DEFAULT_API_PORT = 8000;
+    const DEFAULT_API_PORT = 5000;
 
     // Allow an override from a global variable set before this script (e.g., in HTML)
     window.API_PORT = window.API_PORT || DEFAULT_API_PORT;

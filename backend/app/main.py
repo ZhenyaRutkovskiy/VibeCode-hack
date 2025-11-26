@@ -17,9 +17,10 @@ import uuid
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict
-from schemas import ChatRequest
-from problems_manager.code_run_and_check.req_run_code import router as run_router
-from problems_manager.get_task_manager.req_get_task import router as task_router
+from backend.app.schemas import ChatRequest, RunCodeRequest
+from backend.app.problems_manager.code_run_and_check.req_run_code import router as run_router
+from backend.app.problems_manager.get_task_manager.req_get_task import router as task_router
+
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
@@ -133,7 +134,7 @@ def normalize_task(raw: Dict):
         'time_limit_seconds': time_limit_seconds,
         'memory_limit_mb': memory_limit_mb,
         'checker_type': checker_type,
-        'languages': languages,
+        'languages': stack,
         'stack': stack,
         'visible_tests': visible_tests,
         'hidden_tests': hidden_tests,
@@ -336,4 +337,4 @@ async def admin_store_results(results: List[Dict], ok: bool = Depends(verify_adm
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=5000, reload=True)
