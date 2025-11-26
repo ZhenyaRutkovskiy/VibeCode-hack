@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const API_BASE = window.API_BASE || 'http://localhost:8000';
+    const API_BASE = window.API_BASE || 'http://localhost:5000';
     const fileInput = document.getElementById('tasks-file');
     const uploadBtn = document.getElementById('upload-btn');
     const previewBtn = document.getElementById('preview-btn');

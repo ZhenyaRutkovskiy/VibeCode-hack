@@ -1,4 +1,4 @@
-const apiBaseURL = window.API_BASE || window.API_BASE_GLOBAL || "http://127.0.0.1:8000";
+const apiBaseURL = window.API_BASE || window.API_BASE_GLOBAL || "http://127.0.0.1:5000";
 
 document.addEventListener('DOMContentLoaded', () => {
     const runBtn = document.getElementById('run-tests');
