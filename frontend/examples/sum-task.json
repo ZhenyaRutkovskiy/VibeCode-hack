@@ -1,0 +1,31 @@
+{
+  "title": "Сумма двух чисел",
+  "description": "Даны два целых числа A и B. Выведите их сумму.",
+  "time_limit_seconds": 1,
+  "memory_limit_mb": 64,
+  "checker_type": "custom",
+  "languages": ["python", "cpp", "javascript", "go"],
+  "stack": ["python", "cpp", "javascript", "go"],
+
+  "visible_tests": [
+    {
+      "input": "1 2\n",
+      "expected": "3\n"
+    },
+    {
+      "input": "-5 10\n",
+      "expected": "1\n"
+    }
+  ],
+
+  "hidden_tests": [
+    {
+      "input": "1000000 1000000\n",
+      "expected": "2000000\n"
+    },
+    {
+      "input": "-100 30\n",
+      "expected": "-70\n"
+    }
+  ]
+}
