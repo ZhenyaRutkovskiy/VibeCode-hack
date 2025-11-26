@@ -12,10 +12,18 @@ backend/app/main.py
 для локальной разработки и демонстрации фронтенда.
 """
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict
+from sqlalchemy.orm import Session
+
+# Импортируем настройки БД и модели
+from .database import engine, get_db
+from . import models
+
+# Создаем таблицы в БД (если их нет)
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="VibeJam Mock API")
 
@@ -130,6 +138,80 @@ async def run_code(req: RunCodeRequest):
         "total_tests": total_tests,
         "interviewer_comment": interviewer_comment,
     }
+
+
+# === ДОБАВЛЯЕМ НОВЫЕ ЭНДПОЙНТЫ ДЛЯ РАБОТЫ С БД ===
+
+@app.post("/api/start_interview")
+async def start_interview(user_data: dict, db: Session = Depends(get_db)):
+    """Начало нового интервью с сохранением в БД"""
+    # Создаем пользователя
+    user = models.User(
+        email=user_data.get("email", "test@example.com"),
+        name=user_data.get("name", "Test User"),
+        level=user_data.get("level", "junior")
+    )
+    db.add(user)
+    db.flush()  # Получаем user_id
+
+    # Создаем сессию интервью
+    interview = models.Interview(
+        user_id=user.id,
+        task_id=1  # Пока используем первую задачу из БД
+    )
+    db.add(interview)
+    db.commit()
+
+    return {
+        "interview_id": interview.interview_id,
+        "message": "Interview started successfully"
+    }
+
+
+@app.get("/api/db/tasks")
+async def get_db_tasks(db: Session = Depends(get_db)):
+    """Получение всех задач из БД"""
+    tasks = db.query(models.Task).all()
+    return {"tasks": tasks}
+
+
+@app.post("/api/db/chat")
+async def db_chat(req: ChatRequest, db: Session = Depends(get_db)):
+    """Чат с сохранением в БД"""
+    try:
+        interview_id = int(req.session_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid session ID")
+
+    db_interview = db.query(models.Interview).filter(models.Interview.interview_id == interview_id).first()
+    if not db_interview:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+
+    # Сохраняем сообщение пользователя
+    user_message = models.ChatMessage(
+        interview_id=interview_id,
+        is_from_user=True,
+        message_text=req.message
+    )
+    db.add(user_message)
+
+    # Получаем ответ от ИИ (пока используем вашу существующую логику)
+    text = req.message.strip()
+    if "hint" in text.lower() or "подсказ" in text.lower():
+        ai_reply = "Подсказка: проверьте, что ваша функция корректно обрабатывает граничные случаи."
+    else:
+        ai_reply = f"Эхо: {text}. Совет: опишите свой подход кратко и проверьте граничные случаи."
+
+    # Сохраняем ответ ИИ
+    ai_message = models.ChatMessage(
+        interview_id=interview_id,
+        is_from_user=False,
+        message_text=ai_reply
+    )
+    db.add(ai_message)
+    db.commit()
+
+    return {"reply": ai_reply}
 
 
 # --- Запуск через 'uvicorn backend.app.main:app --reload --port 8000' ---
