@@ -1,6 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
-  loadAndDisplayTask();
+  // Инициализируем первую задачу
+  const firstTask = getCurrentTask();
+  displayTaskInfo(firstTask);
+  updateVisibleTests(firstTask);
+  updateEditorCode(firstTask);
+  
   setupNextTaskButton();
+  
+  console.log('Initialized with task:', firstTask.title, 'ID:', firstTask.id);
 });
 
 // Массив доступных задач
@@ -85,8 +92,11 @@ function setupNextTaskButton() {
 }
 
 function loadNextTask() {
-  currentTaskIndex = (currentTaskIndex + 1) % availableTasks.length;
-  const task = availableTasks[currentTaskIndex];
+  // Обновляем индекс и глобальную переменную
+  window.currentTaskIndex = (window.currentTaskIndex + 1) % window.availableTasks.length;
+  currentTaskIndex = window.currentTaskIndex; // Синхронизируем локальную переменную
+  
+  const task = getCurrentTask();
   
   // Обновляем отображение задачи
   displayTaskInfo(task);
@@ -103,7 +113,7 @@ function loadNextTask() {
   // Добавляем сообщение в чат
   addTaskChangeMessage(task);
   
-  console.log('Switched to task:', task.title);
+  console.log('Switched to task:', task.title, 'ID:', task.id, 'Index:', currentTaskIndex);
 }
 
 function updateEditorCode(task) {
@@ -174,31 +184,11 @@ function addTaskChangeMessage(task) {
 }
 
 function loadAndDisplayTask() {
-  const API_BASE =
-    window.API_BASE ||
-    window.API_BASE_GLOBAL ||
-    location.protocol + "//" + location.hostname + ":5000";
-
-  const taskUrl = `${API_BASE}/api/task/0`;
-  
-  fetch(taskUrl, {
-    method: "GET",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" }
-  })
-  .then(async (res) => {
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    return res.json();
-  })
-  .then((task) => {
-    displayTaskInfo(task);
-  })
-  .catch((e) => {
-    console.error('Failed to load task info:', e);
-    displayFallbackTask();
-  });
+  // Используем текущую задачу из массива availableTasks
+  const currentTask = getCurrentTask();
+  displayTaskInfo(currentTask);
+  updateVisibleTests(currentTask);
+  updateEditorCode(currentTask);
 }
 
 function displayTaskInfo(task) {

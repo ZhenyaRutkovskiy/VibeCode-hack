@@ -12,6 +12,7 @@ class RunCodeRequest(BaseModel):
     task_id: str
     code: str
     language: str
+    current_state: dict = None
 
 
 

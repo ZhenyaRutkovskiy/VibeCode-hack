@@ -28,7 +28,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentState = gatherCurrentStateForRunner(code);
       
       // Получаем текущий ID задачи
-      const currentTaskId = getCurrentTaskId();
+      let currentTaskId = '0'; // значение по умолчанию
+      try {
+        if (typeof getCurrentTaskId === 'function') {
+          currentTaskId = getCurrentTaskId();
+        } else if (typeof window.getCurrentTaskId === 'function') {
+          currentTaskId = window.getCurrentTaskId();
+        } else {
+          console.warn('getCurrentTaskId function not found, using default ID 0');
+        }
+      } catch (e) {
+        console.error('Error getting current task ID:', e);
+      }
+      
+      console.log('Current task ID:', currentTaskId);
       
       const payload = JSON.stringify({
         session_id: "local-session",
