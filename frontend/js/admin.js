@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const PAGE_SIZE = 10;
   let currentPage = 1;
   let adminLogged = !!localStorage.getItem("admin_token");
+  console.log("Initial admin token check:", !!localStorage.getItem("admin_token"), localStorage.getItem("admin_token")?.substring(0, 10) + "...");
 
   const adminUsernameInput = document.getElementById("admin-username-input");
   const adminPasswordInput = document.getElementById("admin-password-input");
@@ -144,11 +145,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const data = await resp.json();
+      console.log("Login response data:", data);
       if (!data.token) {
         throw new Error("Login successful, but no token received.");
       }
       // Store token and update UI
       localStorage.setItem("admin_token", data.token);
+      console.log("Token saved to localStorage:", data.token.substring(0, 10) + "...");
+      console.log("Token verification from localStorage:", localStorage.getItem("admin_token")?.substring(0, 10) + "...");
       adminLogged = true;
       updateAuthUI();
       alert(
@@ -721,24 +725,23 @@ document.addEventListener("DOMContentLoaded", () => {
     options.headers = Object.assign({}, options.headers || {});
 
     const token = localStorage.getItem("admin_token");
+    console.log("AuthFetch debug - URL:", url, "Token exists:", !!token, "Token value:", token?.substring(0, 10) + "...");
+    
     if (token) {
       options.headers["Authorization"] = "Bearer " + token;
     }
 
-    // Prefer global helper if available (centralized in js/api.js)
-    let resp;
-    if (
-      typeof window !== "undefined" &&
-      typeof window.authFetchGlobal === "function"
-    ) {
-      resp = await window.authFetchGlobal(url, options);
-    } else {
-      const target =
-        typeof url === "string" && url.startsWith("/api/")
-          ? API_BASE + url
-          : url;
-      resp = await fetch(target, options);
-    }
+    const target =
+      typeof url === "string" && url.startsWith("/api/")
+        ? API_BASE + url
+        : url;
+    
+    console.log("AuthFetch debug - Target URL:", target, "Headers:", options.headers);
+    
+    let resp = await fetch(target, options);
+    
+    console.log("AuthFetch debug - Response status:", resp.status);
+    
     if (resp.status === 401) {
       alert(
         "Ошибка авторизации: неверная или просроченная сессия. Вы будете выведены.",

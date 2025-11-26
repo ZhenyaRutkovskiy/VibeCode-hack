@@ -27,7 +27,7 @@
         </header>
 
         <div class="main-container">
-            <div class="editor-section">
+<div class="editor-section">
                 <div class="editor-header">
                     <h2><i class="fas fa-code"></i> Редактор кода</h2>
                     <select id="language-selector">
@@ -36,6 +36,30 @@
                         <option value="cpp">⚡ C++</option>
                         <option value="c">🔧 C</option>
                     </select>
+                </div>
+                
+                <!-- Отображение условий задачи -->
+                <div id="task-display" class="task-display">
+<div class="task-display-header">
+                    <h3><i class="fas fa-tasks"></i> Условие задачи</h3>
+                    <div class="task-meta">
+                        <span class="task-limits">
+                            <i class="fas fa-clock"></i> <span id="task-time-limit">1</span> сек
+                            <i class="fas fa-memory"></i> <span id="task-memory-limit">64</span> МБ
+                        </span>
+                        <button id="next-task-btn" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                            <i class="fas fa-arrow-right"></i> Следующая задача
+                        </button>
+                    </div>
+                </div>
+                    <div class="task-content">
+                        <div class="task-title">
+                            <h4 id="task-title">Загрузка...</h4>
+                        </div>
+                        <div class="task-description">
+                            <p id="task-description">Загрузка условия задачи...</p>
+                        </div>
+                    </div>
                 </div>
                 
                 <textarea id="code-editor">
@@ -78,10 +102,8 @@ print(a + b)</textarea>
                 </div>
                 
                 <div class="chat-content" id="chat-content">
-                    <div id="chat-log" class="chat-log">
-                        <div class="msg bot">
-                            <strong><i class="fas fa-robot"></i> Интервьюер:</strong> Добро пожаловать на техническое собеседование! Я помогу вам пройти через несколько задач и дам обратную связь. Готовы начать?
-                        </div>
+<div id="chat-log" class="chat-log">
+                        <!-- Сообщения будут добавляться динамически -->
                     </div>
                     
                     <div class="chat-input-container">
@@ -109,10 +131,11 @@ print(a + b)</textarea>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/python/python.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/clike/clike.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/material-darker.min.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/editor.js"></script>
-    <script src="js/chat.js"></script>
-    <script src="js/runner.js"></script>
-    <script src="js/interview-manager.js"></script>
+<script src="js/api.js"></script>
+<script src="js/task-display.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/interview-manager.js"></script>
 </body>
 </html>

@@ -24,6 +24,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Загружаем и отправляем информацию о задаче при инициализации
+  loadAndSendTaskInfo();
+
   function sendMessage() {
     const text = chatInput.value.trim();
     if (!text) return;
@@ -44,18 +47,29 @@ document.addEventListener("DOMContentLoaded", () => {
     chatLog.scrollTop = chatLog.scrollHeight;
     console.debug("Sending chat message", { session: aiSessionId, text });
 
+    // Собираем полную информацию о состоянии
+    const currentState = gatherCurrentState();
+
     (typeof window !== "undefined" &&
     typeof window.authFetchGlobal === "function"
       ? window.authFetchGlobal("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: aiSessionId }),
+          body: JSON.stringify({ 
+            message: text, 
+            session_id: aiSessionId,
+            current_state: currentState
+          }),
         })
       : fetch(API_BASE + "/api/chat", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: aiSessionId }),
+          body: JSON.stringify({ 
+            message: text, 
+            session_id: aiSessionId,
+            current_state: currentState
+          }),
         })
     )
       .then(async (res) => {
@@ -95,7 +109,125 @@ document.addEventListener("DOMContentLoaded", () => {
         chatLog.scrollTop = chatLog.scrollHeight;
       });
   }
+
+  function gatherCurrentState() {
+    // Получаем результаты тестов
+    const testResults = [];
+    const testElements = document.querySelectorAll('#test-results .test-result');
+    testElements.forEach(el => {
+      const isPassed = el.classList.contains('test-passed');
+      const text = el.textContent;
+      testResults.push({
+        passed: isPassed,
+        text: text
+      });
+    });
+
+    // Получаем прогресс
+    const progressText = document.getElementById('progress-text')?.textContent || '0%';
+    const progressValue = document.getElementById('progress')?.value || 0;
+
+    // Получаем исходный код
+    const code = window.editor ? window.editor.getValue() : '';
+    const language = document.getElementById('language-selector')?.value || 'python';
+
+    // Получаем обратную связь
+    const feedback = document.getElementById('interviewer-output')?.textContent || '';
+
+    // Получаем текущую задачу из глобальных переменных
+    const currentTask = window.getCurrentTask ? window.getCurrentTask() : {
+        id: '0',
+        title: 'Сумма двух чисел',
+        description: 'Даны два целых числа A и B. Выведите их сумму.',
+        time_limit_seconds: 1,
+        memory_limit_mb: 64
+    };
+
+    return {
+      task_info: {
+        id: currentTask.id,
+        title: currentTask.title,
+        description: currentTask.description,
+        time_limit_seconds: currentTask.time_limit_seconds,
+        memory_limit_mb: currentTask.memory_limit_mb,
+        languages: ['python', 'cpp', 'javascript', 'go']
+      },
+      test_results: {
+        progress: progressText,
+        progress_value: progressValue,
+        tests: testResults
+      },
+      code: {
+        language: language,
+        source: code
+      },
+      feedback: feedback
+    };
+  }
 });
+
+function loadAndSendTaskInfo() {
+  console.log('Loading task info...');
+  
+  // Получаем элемент чата
+  const chatLogElement = document.getElementById('chat-log');
+  if (!chatLogElement) {
+    console.error('chat-log element not found');
+    return;
+  }
+  
+  // Получаем информацию о задаче
+  const taskUrl = `${API_BASE}/api/task/0`;
+  console.log('Task URL:', taskUrl);
+  
+  fetch(taskUrl, {
+    method: "GET",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" }
+  })
+  .then(async (res) => {
+    console.log('Response status:', res.status);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return res.json();
+  })
+  .then((task) => {
+    console.log('Task data:', task);
+    
+    // Формируем сообщение с информацией о задаче
+    const taskInfo = `
+📋 <strong>Задача:</strong> ${escapeHtml(task.title || 'Без названия')}
+
+📝 <strong>Описание:</strong> ${escapeHtml(task.description || 'Нет описания')}
+
+⏱️ <strong>Лимит времени:</strong> ${task.time_limit_seconds || 1} сек
+💾 <strong>Лимит памяти:</strong> ${task.memory_limit_mb || 64} МБ
+🔧 <strong>Языки:</strong> ${task.languages ? task.languages.join(', ') : 'python'}
+
+Готовы начать решение?
+    `.trim();
+
+    console.log('Task info message:', taskInfo);
+
+    // Добавляем сообщение в чат
+    const taskMessageElement = document.createElement('div');
+    taskMessageElement.className = 'msg bot';
+    taskMessageElement.innerHTML = `<strong>Интервьюер:</strong> ${taskInfo}`;
+    chatLogElement.appendChild(taskMessageElement);
+    chatLogElement.scrollTop = chatLogElement.scrollHeight;
+    console.log('Task message added to chat');
+  })
+  .catch((e) => {
+    console.error('Failed to load task info:', e);
+    // Если не удалось загрузить задачу, добавляем базовое сообщение
+    const fallbackMessage = document.createElement('div');
+    fallbackMessage.className = 'msg bot';
+    fallbackMessage.innerHTML = '<strong>Интервьюер:</strong> Добро пожаловать! Сегодня вам предстоит решить задачу на программирование. Готовы начать?';
+    chatLogElement.appendChild(fallbackMessage);
+    chatLogElement.scrollTop = chatLogElement.scrollHeight;
+  });
+}
 
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
