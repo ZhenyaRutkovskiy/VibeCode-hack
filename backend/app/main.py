@@ -17,9 +17,9 @@ import uuid
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict
-from schemas import ChatRequest
-from problems_manager.code_run_and_check.req_run_code import router as run_router
-from problems_manager.get_task_manager.req_get_task import router as task_router
+from app.schemas import ChatRequest
+from app.problems_manager.code_run_and_check.req_run_code import router as run_router
+from app.problems_manager.get_task_manager.req_get_task import router as task_router
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
