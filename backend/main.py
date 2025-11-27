@@ -1,48 +1,31 @@
-from state_types import State
-from nodes import node_greet, node_question, node_task_generate, node_task_feedback, node_dialog_question, node_farewell
-from graph_builder import graph
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware  # ← важно для фронтенда
+from ai_agent_api import router as ai_router
 
-def interactive_chat():
-    state: State = {
-        "user_input": "",
-        "conversation_stage": "",
-        "ai_response": "",
-        "conversation_count": 0,
-        "current_task": "",
-        "task_results": [],
-        "metrics": {}
-    }
+app = FastAPI(title="AI Agent API")  # ← лучше с названием
 
-    print("=== AI-интервьюер запущен ===")
-    while True:
-        user_input = input("Вы: ").strip()
-        state["user_input"] = user_input
+# CORS для работы с фронтендом
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # или конкретные домены
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-        if user_input.lower() in ["выход", "exit", "quit", "пока", "до свидания"]:
-            state = node_farewell(state)
-            print("AI:", state["ai_response"])
-            break
+app.include_router(ai_router)
 
-        if state["conversation_stage"] == "":
-            state = node_greet(state)
-        elif state["conversation_stage"] == "greet":
-            from routes import route_after_greet
-            next_node = route_after_greet(state)
-            state = node_question(state) if next_node == "question" else node_farewell(state)
-        elif state["conversation_stage"] == "question":
-            from routes import route_after_question
-            next_node = route_after_question(state)
-            state = node_task_generate(state) if next_node == "task_generate" else node_farewell(state)
-        elif state["conversation_stage"] == "task_generate":
-            # эмулируем код кандидата (для теста)
-            candidate_code = input("Введите код кандидата: ")
-            state = node_task_feedback(state, candidate_code)
-        elif state["conversation_stage"] == "task_feedback":
-            state = node_dialog_question(state)
-        else:
-            state = node_question(state)
+# Корневой эндпоинт
+@app.get("/")
+async def root():
+    return {"message": "AI Agent API is running"}
 
-        print("AI:", state["ai_response"])
+# Эндпоинт здоровья
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
 
+# Запуск приложения
 if __name__ == "__main__":
-    interactive_chat()
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

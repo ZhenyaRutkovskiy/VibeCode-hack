@@ -1,8 +1,12 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-
+import sys
+import os
 from ..get_task_manager.load_task import get_path
-
+current_dir = os.path.dirname(__file__)
+backend_path = os.path.abspath(os.path.join(current_dir, '..', '..', '..'))
+sys.path.insert(0, backend_path)
+from llm_client import call_llm, clean_response
 import os
 import shutil
 import uuid
@@ -148,16 +152,121 @@ async def run_code(req: RunCodeRequest):
                     interviewer_comment = f"Пройдено {total_passed}/{total_tests}"
 
                 # Формируем умный ответ на основе состояния
-                if req.current_state:
-                    task_info = req.current_state.get("task_info", {})
-                    test_results = req.current_state.get("test_results", {})
-                    
-                    ai_reply = f"Проанализировал ваше решение задачи '{task_info.get('title', 'Без названия')}'. "
-                    ai_reply += f"Прогресс: {test_results.get('progress', '0%')}. "
-                    ai_reply += f"Код: {code[:50]}... Совет: проверьте логику и граничные случаи."
-                else:
-                    ai_reply = f"Эхо: {code[:50]}... Совет: опишите свой подход кратко и проверьте граничные случаи."
-                
+                # Формируем умный ответ на основе состояния
+                # Формируем умный ответ на основе состояния
+                try:
+                    # ПРОВЕРЯЕМ ЕСТЬ ЛИ СООБЩЕНИЕ ИЗ ЧАТА
+                    chat_message = None
+                    if req.current_state and req.current_state.get("chat_message"):
+                        chat_message = req.current_state.get("chat_message")
+
+                    if chat_message:
+                        # ЕСЛИ ЕСТЬ СООБЩЕНИЕ ИЗ ЧАТА - отвечаем на вопрос
+                        prompt_parts = []
+
+                        prompt_parts.append(f"ВОПРОС ПОЛЬЗОВАТЕЛЯ: {chat_message}")
+
+                        # Контекст для ответа
+                        if req.current_state:
+                            task_info = req.current_state.get("task_info", {})
+                            prompt_parts.append(f"ЗАДАЧА: {task_info.get('title', '')}")
+
+                        prompt_parts.append(f"КОД ПОЛЬЗОВАТЕЛЯ:\n```{language}\n{code}\n```")
+                        prompt_parts.append(f"РЕЗУЛЬТАТЫ ТЕСТОВ: {total_passed}/{total_tests} пройдено")
+
+                        # ЧЕТКИЕ ИНСТРУКЦИИ ДЛЯ ОТВЕТА НА ВОПРОС
+                        prompt_parts.append("""
+                ЧЕТКИЕ ИНСТРУКЦИИ ДЛЯ ОТВЕТА НА ВОПРОС:
+
+                1. ОТВЕЧАЙ НА КОНКРЕТНЫЙ ВОПРОС ПОЛЬЗОВАТЕЛЯ
+                2. ИСПОЛЬЗУЙ КОНТЕКСТ: код + тесты + задачу
+                3. БУДЬ КОНКРЕТНЫМ - дай точный ответ на вопрос
+                4. ЕСЛИ ПРОСЯТ ПОДСКАЗКУ - дай подсказку, но не решение
+                5. ОТВЕТ: 2-3 предложения МАКСИМУМ
+                6. НЕ РАССУЖДАЙ - говори по делу
+
+                ПРИМЕРЫ:
+                - Вопрос: "Почему не работает?" → "В строке 2: input() читает строку, нужно split()"
+                - Вопрос: "Дайте подсказку" → "Попробуйте проверить обработку ввода на пустые значения"
+                - Вопрос: "В чем ошибка?" → "Ошибка в строке 3: сложение строк вместо чисел"
+
+                ЗАПРЕЩЕНО:
+                - Отвечать не на вопрос
+                - Давать полные решения
+                - Писать больше 3 предложений
+                - Рассуждать без необходимости
+                """)
+
+                    else:
+                        # ЕСЛИ НЕТ СООБЩЕНИЯ - стандартный анализ тестов
+                        prompt_parts = []
+
+                        # ТОЛЬКО ФАКТЫ
+                        if req.current_state:
+                            task_info = req.current_state.get("task_info", {})
+                            prompt_parts.append(f"ЗАДАЧА: {task_info.get('title', '')}")
+                            prompt_parts.append(f"ОПИСАНИЕ: {task_info.get('description', '')}")
+
+                        prompt_parts.append(f"КОД:\n```{language}\n{code}\n```")
+                        prompt_parts.append(f"РЕЗУЛЬТАТЫ: {total_passed}/{total_tests} тестов")
+
+                        # Детали непройденных тестов
+                        if total_passed < total_tests and all_tests:
+                            failed_tests = [t for t in all_tests if not t.get('passed', False)]
+                            if failed_tests:
+                                prompt_parts.append("ДАННЫЕ НЕПРОЙДЕННЫХ ТЕСТОВ:")
+                                for test in failed_tests[:2]:
+                                    prompt_parts.append(
+                                        f"Ввод: '{test.get('input', '')}' | Ожидалось: '{test.get('expected', '')}' | Получено: '{test.get('stdout', '')}'")
+
+                        # СУПЕР-ЧЕТКИЕ ИНСТРУКЦИИ ДЛЯ АНАЛИЗА ТЕСТОВ
+                        prompt_parts.append("""
+                ЧЕТКИЕ ИНСТРУКЦИИ - НИКАКИХ РАЗМЫШЛЕНИЙ:
+
+                1. АНАЛИЗИРУЙ ТОЛЬКО: код + тесты + условие задачи
+                2. НЕ РАССУЖДАЙ "почему может быть ошибка" - говори КОНКРЕТНО
+                3. ЕСЛИ ВИДИШЬ ОШИБКУ - укажи ТОЧНУЮ СТРОКУ и КОНКРЕТНОЕ ИСПРАВЛЕНИЕ
+                4. ЕСЛИ НЕТ ОЧЕВИДНОЙ ОШИБКИ - дай 1-2 ВОЗМОЖНЫЕ ПРИЧИНЫ МАКСИМУМ
+                5. ОТВЕТ: 2-3 предложения МАКСИМУМ
+                6. ФОРМАТ: "Проблема: [конкретно]. Решение: [конкретно]"
+
+                ПРИМЕРЫ ПРАВИЛЬНЫХ ОТВЕТОВ:
+                - "В строке 2: input() читает всю строку. Исправьте на input().split() для двух чисел"
+                - "В строке 3: print(a+b) выводит сумму, но тесты ожидают число. Уберите print если нужно вернуть значение"
+                - "Тесты показывают пустой вывод. Проверьте что код действительно выполняется и выводит результат"
+
+                ЗАПРЕЩЕНО:
+                - Начинать с "Давайте посмотрим на проблему"
+                - Рассуждать "возможно", "вероятно", "может быть"  
+                - Писать больше 3 предложений
+                - Анализировать что-то кроме кода и тестов
+                """)
+
+                    prompt = "\n\n".join(prompt_parts)
+                    ai_reply = clean_response(call_llm(prompt, max_tokens=150))
+
+                    # ДОПОЛНИТЕЛЬНАЯ ПРОВЕРКА - убираем размышления регуляркой
+                    import re
+                    # Удаляем фразы-размышления
+                    patterns = [
+                        r'Давайте посмотрим на проблему[^.]*\.',
+                        r'Возможно[^.]*\.',
+                        r'Вероятно[^.]*\.',
+                        r'Может быть[^.]*\.',
+                        r'Другой вариант[^.]*\.',
+                        r'Тогда почему[^.]*\.',
+                    ]
+
+                    for pattern in patterns:
+                        ai_reply = re.sub(pattern, '', ai_reply)
+
+                    # Оставляем только первые 2 предложения
+                    sentences = re.split(r'[.!?]+', ai_reply)
+                    ai_reply = '. '.join([s.strip() for s in sentences[:2] if s.strip()]) + '.'
+
+                except Exception as e:
+                    print(f"AI analysis error: {e}")
+                    ai_reply = f"Пройдено {total_passed}/{total_tests} тестов. Проверьте ввод и вывод данных."
                 result = {
                     "results": all_tests,
                     "total_passed": total_passed,

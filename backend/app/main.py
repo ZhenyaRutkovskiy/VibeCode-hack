@@ -232,38 +232,76 @@ async def root():
 
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
-    text = req.message.strip()
+    """AI чат - только один ответ без размышлений"""
+    try:
+        from llm_client import call_llm, clean_response
 
-    # Если есть информация о состоянии, используем ее для более умного ответа
-    if req.current_state:
-        task_info = req.current_state.get("task_info", {})
-        test_results = req.current_state.get("test_results", {})
-        code_info = req.current_state.get("code", {})
+        # СУПЕР-СТРОГИЙ ПРОМПТ
+        prompt = f"""
+ВОПРОС: {req.message}
 
-        if "hint" in text.lower() or "подсказ" in text.lower():
-            reply = f"Подсказка по задаче '{task_info.get('title', 'Без названия')}': проверьте, что ваша функция корректно обрабатывает граничные случаи. Ваш прогресс: {test_results.get('progress', '0%')}."
-        elif "прогресс" in text.lower() or "как дела" in text.lower():
-            passed_tests = sum(
-                1 for test in test_results.get("tests", []) if test.get("passed", False)
-            )
-            total_tests = len(test_results.get("tests", []))
-            reply = f"Ваш прогресс: {test_results.get('progress', '0%')} ({passed_tests}/{total_tests} тестов пройдено). Язык: {code_info.get('language', 'python')}."
-        elif "код" in text.lower() or "программа" in text.lower():
-            code_preview = (
-                code_info.get("source", "")[:100] + "..."
-                if len(code_info.get("source", "")) > 100
-                else code_info.get("source", "")
-            )
-            reply = f"Ваш текущий код на {code_info.get('language', 'python')}:\n```\n{code_preview}\n```\nСовет: проверьте логику и граничные случаи."
+ДАЙ ОТВЕТ 1 ПРЕДЛОЖЕНИЕМ БЕЗ РАЗМЫШЛЕНИЙ:
+
+ОТВЕТ:
+"""
+
+        ai_reply = clean_response(call_llm(prompt, max_tokens=30))
+
+        import re
+
+        # Берем только первое предложение
+        sentences = re.findall(r'[^.!?]+[.!?]', ai_reply)
+
+        if sentences:
+            final_reply = sentences[0].strip()
         else:
-            reply = f"Анализирую ваше сообщение по задаче '{task_info.get('title', 'Без названия')}'. Ваш прогресс: {test_results.get('progress', '0%')}. {text}. Совет: опишите свой подход кратко и проверьте граничные случаи."
-    else:
-        if "hint" in text.lower() or "подсказ" in text.lower():
-            reply = "Подсказка: проверьте, что ваша функция корректно обрабатывает граничные случаи."
-        else:
-            reply = f"Эхо: {text}. Совет: опишите свой подход кратко и проверьте граничные случаи."
+            final_reply = "В Python массивы реализуются через списки."
 
-    return {"reply": reply}
+        # Удаляем любые размышления
+        final_reply = re.sub(r'^.*?(?=[А-ЯA-Z])', '', final_reply)
+
+        return {"reply": final_reply}
+
+    except Exception as e:
+        return {"reply": "В Python массивы реализуются через списки."}
+# @app.post("/api/run_code")
+# async def run_code(req: RunCodeRequest):
+#     task = TASKS.get(req.task_id)
+#     if not task:
+#         raise HTTPException(status_code=404, detail="Task not found")
+#     code = (req.code or "").lower()
+#     results = []
+#     heuristic_pass = ("solution" in code) and ("*" in code or "return x*2" in code)
+#     for t in (task.get("visible_tests", []) or []) + (
+#         task.get("hidden_tests", []) or []
+#     ):
+#         expected = t.get("expected", "")
+#         tid = t.get("id") or str(uuid.uuid4().hex)
+#         if heuristic_pass:
+#             passed = True
+#             stdout = expected
+#         else:
+#             passed = False
+#             stdout = ""
+#     results.append({"test_id": tid, "passed": passed, "stdout": stdout})
+#     interviewer_comment = (
+#         "Mock-анализ: проверьте корректность граничных случаев и читаемость кода."
+#     )
+#     total_passed = sum(1 for r in results if r["passed"])
+#     total_tests = len(results)
+#     language = getattr(req, "language", None) or "python"
+#     ai_reply = f"Эхо: {req.code[:50]}... Совет: опишите свой подход кратко и проверьте граничные случаи."
+#
+#     result = {
+#         "results": results,
+#         "total_passed": total_passed,
+#         "total_tests": total_tests,
+#         "interviewer_comment": interviewer_comment,
+#         "language": language,
+#         "ai_reply": ai_reply,
+#         "meta_info": "pipiska",
+#     }
+#     return result
 
 
 @app.get("/api/task/{task_id}")
@@ -272,47 +310,6 @@ async def get_task(task_id: str):
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
-
-
-@app.post("/api/run_code")
-async def run_code(req: RunCodeRequest):
-    task = TASKS.get(req.task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Task not found")
-    code = (req.code or "").lower()
-    results = []
-    heuristic_pass = ("solution" in code) and ("*" in code or "return x*2" in code)
-    for t in (task.get("visible_tests", []) or []) + (
-        task.get("hidden_tests", []) or []
-    ):
-        expected = t.get("expected", "")
-        tid = t.get("id") or str(uuid.uuid4().hex)
-        if heuristic_pass:
-            passed = True
-            stdout = expected
-        else:
-            passed = False
-            stdout = ""
-    results.append({"test_id": tid, "passed": passed, "stdout": stdout})
-    interviewer_comment = (
-        "Mock-анализ: проверьте корректность граничных случаев и читаемость кода."
-    )
-    total_passed = sum(1 for r in results if r["passed"])
-    total_tests = len(results)
-    language = getattr(req, "language", None) or "python"
-    ai_reply = f"Эхо: {req.code[:50]}... Совет: опишите свой подход кратко и проверьте граничные случаи."
-
-    result = {
-        "results": results,
-        "total_passed": total_passed,
-        "total_tests": total_tests,
-        "interviewer_comment": interviewer_comment,
-        "language": language,
-        "ai_reply": ai_reply,
-        "meta_info": "pipiska",
-    }
-    return result
-
 
 ensure_data_dir()
 load_tasks_from_file()
