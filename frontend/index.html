@@ -15,9 +15,12 @@
                 <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
                     <i class="fas fa-moon"></i>
                 </button>
-                <a href="interview.html" class="btn">
+                <a href="difficulty.html" class="btn" id="start-interview-btn">
                     <i class="fas fa-play"></i> Начать интервью
                 </a>
+                <button id="reset-fail-btn" class="btn btn-secondary" style="margin-left:8px; display:none;">
+                    <i class="fas fa-redo"></i> Сбросить провал
+                </button>
                 <a href="admin.html" class="btn btn-secondary" style="margin-left:8px;"><i class="fas fa-user-shield"></i> Админ</a>
             </div>
         </header>
@@ -26,7 +29,7 @@
             <section class="hero">
                 <h1>AI-Powered Technical Interviews</h1>
                 <p>Автоматизированная платформа для проведения технических собеседований с искусственным интеллектом</p>
-                <a href="interview.html" class="btn" style="font-size: 1.2rem; padding: 15px 30px;">
+<a href="difficulty.html" class="btn" style="font-size: 1.2rem; padding: 15px 30px;">
                     <i class="fas fa-rocket"></i> Начать собеседование
                 </a>
             </section>
@@ -83,8 +86,79 @@
         <footer>
             <p>VibeJam — bibas & bobas</p>
             <p style="margin-top: 0.5rem; opacity: 0.8;">Биба и Боба обрели гармонию в попе</p>
-        </footer>
+</footer>
     </div>
     <script src="js/api.js"></script>
+    <script>
+        // Проверяем, есть ли проваленное интервью
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("Проверка состояния провала при загрузке:", localStorage.getItem("vibejam_interview_failed"));
+            
+            if (localStorage.getItem("vibejam_interview_failed") === "true") {
+                const resetBtn = document.getElementById("reset-fail-btn");
+                const startBtn = document.getElementById("start-interview-btn");
+                
+                if (resetBtn && startBtn) {
+                    resetBtn.style.display = "inline-block";
+                    startBtn.textContent = "🚫 Интервью провалено";
+                    startBtn.style.background = "linear-gradient(135deg, #ff0000, #cc0000)";
+                    startBtn.style.pointerEvents = "none";
+                    startBtn.style.opacity = "0.6";
+                    
+                    console.log("Интервью провалено - кнопки обновлены");
+                }
+            }
+        });
+        
+        // Обработчик кнопки сброса
+        document.addEventListener("DOMContentLoaded", function() {
+            const resetBtn = document.getElementById("reset-fail-btn");
+            if (resetBtn) {
+                resetBtn.addEventListener("click", function() {
+                    console.log("Кнопка сброса нажата");
+                    localStorage.removeItem("vibejam_interview_failed");
+                    localStorage.removeItem("vibejam_interview_progress");
+                    sessionStorage.clear();
+                    
+                    const startBtn = document.getElementById("start-interview-btn");
+                    if (startBtn) {
+                        startBtn.textContent = "🚀 Начать интервью";
+                        startBtn.style.background = "";
+                        startBtn.style.pointerEvents = "";
+                        startBtn.style.opacity = "";
+                    }
+                    
+                    resetBtn.style.display = "none";
+                    
+                    // Показываем уведомление
+                    const notification = document.createElement("div");
+                    notification.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        padding: 15px 20px;
+                        background: var(--success);
+                        color: white;
+                        border-radius: 12px;
+                        box-shadow: var(--shadow);
+                        z-index: 10000;
+                        animation: slideIn 0.3s ease;
+                        font-weight: 600;
+                    `;
+                    notification.textContent = "✅ Провал сброшен! Можно проходить интервью заново";
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.style.animation = "slideIn 0.3s ease reverse";
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.parentNode.removeChild(notification);
+                            }
+                        }, 300);
+                    }, 3000);
+                });
+            }
+        });
+    </script>
 </body>
 </html>

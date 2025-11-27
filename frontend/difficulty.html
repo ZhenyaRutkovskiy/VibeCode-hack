@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VibeJam — Выбор сложности</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain"></i> VibeJam</h1>
+            <div>
+                <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <h1>Выберите сложность интервью</h1>
+                <p>Выберите уровень сложности, который соответствует вашим навыкам</p>
+            </section>
+
+            <section class="difficulty-selection">
+                <div class="difficulty-card" data-difficulty="easy" data-duration="45">
+                    <div class="difficulty-icon">🌱</div>
+                    <h3>Junior</h3>
+                    <div class="difficulty-info">
+                        <p><i class="fas fa-clock"></i> 45 минут</p>
+                        <p><i class="fas fa-tasks"></i> 3 задачи</p>
+                        <p><i class="fas fa-code"></i> Базовые алгоритмы</p>
+                    </div>
+                    <ul class="difficulty-features">
+                        <li>Массивы и строки</li>
+                        <li>Простые циклы</li>
+                        <li>Базовые структуры данных</li>
+                    </ul>
+                    <button class="btn btn-success">
+                        <i class="fas fa-play"></i> Начать Junior
+                    </button>
+                </div>
+
+                <div class="difficulty-card" data-difficulty="medium" data-duration="30">
+                    <div class="difficulty-icon">🚀</div>
+                    <h3>Middle</h3>
+                    <div class="difficulty-info">
+                        <p><i class="fas fa-clock"></i> 30 минут</p>
+                        <p><i class="fas fa-tasks"></i> 4 задачи</p>
+                        <p><i class="fas fa-code"></i> Средняя сложность</p>
+                    </div>
+                    <ul class="difficulty-features">
+                        <li>Рекурсия и динамическое программирование</li>
+                        <li>Деревья и графы</li>
+                        <li>Оптимизация алгоритмов</li>
+                    </ul>
+                    <button class="btn">
+                        <i class="fas fa-play"></i> Начать Middle
+                    </button>
+                </div>
+
+                <div class="difficulty-card" data-difficulty="hard" data-duration="20">
+                    <div class="difficulty-icon">🔥</div>
+                    <h3>Senior</h3>
+                    <div class="difficulty-info">
+                        <p><i class="fas fa-clock"></i> 20 минут</p>
+                        <p><i class="fas fa-tasks"></i> 5 задач</p>
+                        <p><i class="fas fa-code"></i> Высокая сложность</p>
+                    </div>
+                    <ul class="difficulty-features">
+                        <li>Сложные структуры данных</li>
+                        <li>Оптимизация по времени и памяти</li>
+                        <li>Нестандартные алгоритмы</li>
+                    </ul>
+                    <button class="btn btn-danger">
+                        <i class="fas fa-play"></i> Начать Senior
+                    </button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2><i class="fas fa-info-circle"></i> Важно знать</h2>
+                <div class="warning-box">
+                    <p><strong>⚠️ Внимание!</strong> Во время интервью действуют строгие правила:</p>
+                    <ul>
+                        <li>🚫 <strong>Запрещено</strong> выводить курсор за пределы страницы</li>
+                        <li>🚫 <strong>Запрещено</strong> переключать окна (Alt+Tab)</li>
+                        <li>🚫 <strong>Запрещено</strong> открывать другие вкладки</li>
+                        <li>⏰ <strong>Ограничение по времени</strong> зависит от сложности</li>
+                        <li>🚨 <strong>Нарушение</strong> приведет к немедленной дисквалификации</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>VibeJam — bibas & bobas</p>
+        </footer>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const difficultyCards = document.querySelectorAll('.difficulty-card');
+            
+            difficultyCards.forEach(card => {
+                const button = card.querySelector('button');
+                button.addEventListener('click', function() {
+                    const difficulty = card.dataset.difficulty;
+                    const duration = parseInt(card.dataset.duration);
+                    
+                    // Сохраняем настройки интервью
+                    const interviewSettings = {
+                        difficulty: difficulty,
+                        duration: duration * 60 * 1000, // в миллисекундах
+                        startTime: Date.now()
+                    };
+                    
+                    sessionStorage.setItem('vibejam_interview_settings', JSON.stringify(interviewSettings));
+                    
+                    // Переходим на страницу интервью
+                    window.location.href = 'interview.html';
+                });
+            });
+        });
+    </script>
+
+    <style>
+        .difficulty-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .difficulty-card {
+            background: var(--secondary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .difficulty-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-color: var(--primary);
+        }
+
+        .difficulty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .difficulty-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .difficulty-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .difficulty-info p {
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        .difficulty-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .difficulty-features li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .difficulty-features li:last-child {
+            border-bottom: none;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .warning-box ul {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .warning-box li {
+            margin: 0.5rem 0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00b894, #00a085);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #d63031, #c0392b);
+        }
+    </style>
+</body>
+</html>
