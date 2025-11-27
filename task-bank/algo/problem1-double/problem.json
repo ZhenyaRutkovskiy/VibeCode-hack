@@ -4,7 +4,7 @@
   "description": "Реализуйте функцию solution(x), возвращающую x * 2.",
   "time_limit_seconds": 1,
   "memory_limit_mb": 64,
-  "checker_type": "custom",
+  "checker_type": "default",
   "languages": ["python", "cpp", "javascript", "go"],
   "stack": ["python", "cpp", "javascript", "go"],
 

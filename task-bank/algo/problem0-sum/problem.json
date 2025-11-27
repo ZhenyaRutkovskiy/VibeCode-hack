@@ -4,7 +4,7 @@
   "description": "Даны два целых числа A и B. Выведите их сумму.",
   "time_limit_seconds": 1,
   "memory_limit_mb": 64,
-  "checker_type": "custom",
+  "checker_type": "default",
   "languages": ["python", "cpp", "javascript", "go"],
   "stack": ["python", "cpp", "javascript", "go"],
 
@@ -15,7 +15,7 @@
     },
     {
       "input": "-5 10\n",
-      "expected": "1\n"
+      "expected": "5\n"
     }
   ],
 

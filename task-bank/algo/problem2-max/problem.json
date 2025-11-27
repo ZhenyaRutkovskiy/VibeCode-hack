@@ -4,7 +4,7 @@
   "description": "Даны три целых числа A, B и C. Выведите максимальное из них.",
   "time_limit_seconds": 1,
   "memory_limit_mb": 64,
-  "checker_type": "custom",
+  "checker_type": "default",
   "languages": ["python", "cpp", "javascript", "go"],
   "stack": ["python", "cpp", "javascript", "go"],
 
