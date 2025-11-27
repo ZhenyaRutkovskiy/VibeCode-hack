@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VibeJam — Личный кабинет</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain"></i> VibeJam</h1>
+            <div>
+                <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+                <button id="logout-btn" class="btn btn-danger" style="margin-left:8px;">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Профиль кандидата -->
+            <section class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="candidate-name">Кандидат</h2>
+                        <p id="candidate-email">candidate@example.com</p>
+                        <div class="profile-status">
+                            <span class="status-badge status-active">Активен</span>
+                            <span class="candidate-level">Developer</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-secondary" id="edit-profile-btn">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Выбор стека -->
+                <div class="tech-stack-section">
+                    <h3><i class="fas fa-code"></i> Мой стек технологий</h3>
+                    <div class="stack-selector">
+                        <div class="stack-category">
+                            <h4>Frontend</h4>
+                            <div class="tech-options">
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="JavaScript" class="stack-input">
+                                    <span>JavaScript</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="TypeScript" class="stack-input">
+                                    <span>TypeScript</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="React" class="stack-input">
+                                    <span>React</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Vue.js" class="stack-input">
+                                    <span>Vue.js</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Angular" class="stack-input">
+                                    <span>Angular</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="stack-category">
+                            <h4>Backend</h4>
+                            <div class="tech-options">
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Node.js" class="stack-input">
+                                    <span>Node.js</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Python" class="stack-input">
+                                    <span>Python</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Java" class="stack-input">
+                                    <span>Java</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="C++" class="stack-input">
+                                    <span>C++</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Go" class="stack-input">
+                                    <span>Go</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="stack-category">
+                            <h4>Базы данных</h4>
+                            <div class="tech-options">
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="PostgreSQL" class="stack-input">
+                                    <span>PostgreSQL</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="MySQL" class="stack-input">
+                                    <span>MySQL</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="MongoDB" class="stack-input">
+                                    <span>MongoDB</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Redis" class="stack-input">
+                                    <span>Redis</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="stack-category">
+                            <h4>DevOps</h4>
+                            <div class="tech-options">
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Docker" class="stack-input">
+                                    <span>Docker</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="Kubernetes" class="stack-input">
+                                    <span>Kubernetes</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="CI/CD" class="stack-input">
+                                    <span>CI/CD</span>
+                                </label>
+                                <label class="tech-checkbox">
+                                    <input type="checkbox" value="AWS" class="stack-input">
+                                    <span>AWS</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stack-actions">
+                        <button class="btn" id="save-stack-btn">
+                            <i class="fas fa-save"></i> Сохранить стек
+                        </button>
+                        <button class="btn btn-secondary" id="clear-stack-btn">
+                            <i class="fas fa-times"></i> Очистить
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Статистика -->
+            <section class="stats-section">
+                <h2><i class="fas fa-chart-line"></i> Статистика</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <h3>Всего интервью</h3>
+                            <div class="stat-value" id="total-interviews">12</div>
+                            <div class="stat-change positive">+3 за месяц</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <h3>Успешных</h3>
+                            <div class="stat-value" id="passed-interviews">8</div>
+                            <div class="stat-change positive">67%成功率</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <h3>Среднее время</h3>
+                            <div class="stat-value" id="avg-time">24 мин</div>
+                            <div class="stat-change neutral">Стабильно</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-content">
+                            <h3>Рейтинг</h3>
+                            <div class="stat-value" id="rating">4.2</div>
+                            <div class="stat-change positive">+0.3</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Назначенные собеседования -->
+            <section class="interviews-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-alt"></i> Назначенные собеседования</h2>
+                    <button class="btn" id="schedule-interview-btn">
+                        <i class="fas fa-plus"></i> Запланировать
+                    </button>
+                </div>
+                
+                <div class="interviews-list" id="interviews-list">
+                    <!-- Пример собеседования -->
+                    <div class="interview-card upcoming">
+                        <div class="interview-date">
+                            <div class="date-day">28</div>
+                            <div class="date-month">Ноя</div>
+                        </div>
+                        <div class="interview-details">
+                            <h3>Техническое собеседование - Middle Position</h3>
+                            <p><i class="fas fa-building"></i> TechCompany</p>
+                            <p><i class="fas fa-clock"></i> 14:00 - 15:00 (UTC+3)</p>
+                            <div class="interview-tags">
+                                <span class="tag tag-medium">Middle</span>
+                                <span class="tag tag-remote">Удаленно</span>
+                                <span class="tag tag-coding">Кодинг</span>
+                            </div>
+                        </div>
+                        <div class="interview-actions">
+                            <button class="btn btn-success">Начать</button>
+                            <button class="btn btn-secondary">Перенести</button>
+                        </div>
+                    </div>
+
+                    <div class="interview-card upcoming">
+                        <div class="interview-date">
+                            <div class="date-day">30</div>
+                            <div class="date-month">Ноя</div>
+                        </div>
+                        <div class="interview-details">
+                            <h3>Алгоритмы и структуры данных</h3>
+                            <p><i class="fas fa-building"></i> DataCorp</p>
+                            <p><i class="fas fa-clock"></i> 16:00 - 17:00 (UTC+3)</p>
+                            <div class="interview-tags">
+                                <span class="tag tag-medium">Middle</span>
+                                <span class="tag tag-onsite">Офис</span>
+                                <span class="tag tag-algorithms">Алгоритмы</span>
+                            </div>
+                        </div>
+                        <div class="interview-actions">
+                            <button class="btn btn-secondary">Перенести</button>
+                            <button class="btn btn-danger">Отменить</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- История интервью -->
+            <section class="history-section">
+                <h2><i class="fas fa-history"></i> История интервью</h2>
+                <div class="history-filters">
+                    <button class="filter-btn active" data-filter="all">Все</button>
+                    <button class="filter-btn" data-filter="passed">Пройдены</button>
+                    <button class="filter-btn" data-filter="failed">Провалены</button>
+                    <button class="filter-btn" data-filter="cancelled">Отменены</button>
+                </div>
+                
+                <div class="history-list" id="history-list">
+                    <div class="history-item passed">
+                        <div class="history-info">
+                            <h4>Frontend Developer - StartupHub</h4>
+                            <p><i class="fas fa-calendar"></i> 25 Ноября 2024</p>
+                            <p><i class="fas fa-clock"></i> Продолжительность: 32 минуты</p>
+                        </div>
+                        <div class="history-result">
+                            <span class="result-badge success">Пройдено</span>
+                            <div class="score">85/100</div>
+                        </div>
+                    </div>
+
+                    <div class="history-item failed">
+                        <div class="history-info">
+                            <h4>Full Stack Developer - Enterprise</h4>
+                            <p><i class="fas fa-calendar"></i> 20 Ноября 2024</p>
+                            <p><i class="fas fa-clock"></i> Продолжительность: 15 минут</p>
+                        </div>
+                        <div class="history-result">
+                            <span class="result-badge danger">Провалено</span>
+                            <div class="score">45/100</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>VibeJam — bibas & bobas</p>
+        </footer>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Загрузка данных кандидата
+            loadCandidateData();
+            
+            // Обработчики кнопок
+            document.getElementById("edit-profile-btn").addEventListener("click", editProfile);
+            document.getElementById("schedule-interview-btn").addEventListener("click", scheduleInterview);
+            document.getElementById("logout-btn").addEventListener("click", logout);
+            
+            // Фильтры истории
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    filterHistory(this.dataset.filter);
+                    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+                });
+            });
+        });
+
+        function loadCandidateData() {
+            // Загрузка данных из localStorage или API
+            const candidateData = JSON.parse(localStorage.getItem("vibejam_candidate_data") || "{}");
+            
+            if (candidateData.name) {
+                document.getElementById("candidate-name").textContent = candidateData.name;
+            }
+            if (candidateData.email) {
+                document.getElementById("candidate-email").textContent = candidateData.email;
+            }
+            
+            // Загрузка стека технологий
+            loadTechStack();
+            
+            // Загрузка статистики
+            loadStatistics();
+            
+            // Загрузка назначенных интервью
+            loadScheduledInterviews();
+            
+            // Загрузка истории
+            loadInterviewHistory();
+        }
+
+        function loadTechStack() {
+            const savedStack = JSON.parse(localStorage.getItem("vibejam_candidate_stack") || "[]");
+            
+            // Устанавливаем галочки для сохраненного стека
+            document.querySelectorAll(".stack-input").forEach(checkbox => {
+                if (savedStack.includes(checkbox.value)) {
+                    checkbox.checked = true;
+                }
+            });
+            
+            // Обработчики сохранения стека
+            document.getElementById("save-stack-btn").addEventListener("click", saveTechStack);
+            document.getElementById("clear-stack-btn").addEventListener("click", clearTechStack);
+        }
+
+        function saveTechStack() {
+            const selectedStack = [];
+            document.querySelectorAll(".stack-input:checked").forEach(checkbox => {
+                selectedStack.push(checkbox.value);
+            });
+            
+            localStorage.setItem("vibejam_candidate_stack", JSON.stringify(selectedStack));
+            
+            // Обновляем данные кандидата
+            const candidateData = JSON.parse(localStorage.getItem("vibejam_candidate_data") || "{}");
+            candidateData.stack = selectedStack;
+            localStorage.setItem("vibejam_candidate_data", JSON.stringify(candidateData));
+            
+            showNotification("Стек технологий сохранен", "success");
+        }
+
+        function clearTechStack() {
+            document.querySelectorAll(".stack-input").forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            localStorage.removeItem("vibejam_candidate_stack");
+            
+            const candidateData = JSON.parse(localStorage.getItem("vibejam_candidate_data") || "{}");
+            candidateData.stack = [];
+            localStorage.setItem("vibejam_candidate_data", JSON.stringify(candidateData));
+            
+            showNotification("Стек технологий очищен", "info");
+        }
+
+        function loadStatistics() {
+            // Симуляция загрузки статистики
+            const stats = {
+                totalInterviews: 12,
+                passedInterviews: 8,
+                avgTime: 24,
+                rating: 4.2
+            };
+            
+            document.getElementById("total-interviews").textContent = stats.totalInterviews;
+            document.getElementById("passed-interviews").textContent = stats.passedInterviews;
+            document.getElementById("avg-time").textContent = stats.avgTime + " мин";
+            document.getElementById("rating").textContent = stats.rating;
+        }
+
+        function loadScheduledInterviews() {
+            // Загрузка назначенных интервью из API
+            const interviews = [
+                {
+                    id: 1,
+                    title: "Техническое собеседование - Middle Position",
+                    company: "TechCompany",
+                    date: "28",
+                    month: "Ноя",
+                    time: "14:00 - 15:00",
+                    timezone: "UTC+3",
+                    level: "medium",
+                    format: "remote",
+                    type: "coding"
+                },
+                {
+                    id: 2,
+                    title: "Алгоритмы и структуры данных",
+                    company: "DataCorp",
+                    date: "30",
+                    month: "Ноя",
+                    time: "16:00 - 17:00",
+                    timezone: "UTC+3",
+                    level: "medium",
+                    format: "onsite",
+                    type: "algorithms"
+                }
+            ];
+            
+            renderScheduledInterviews(interviews);
+        }
+
+        function renderScheduledInterviews(interviews) {
+            const container = document.getElementById("interviews-list");
+            container.innerHTML = interviews.map(interview => `
+                <div class="interview-card upcoming">
+                    <div class="interview-date">
+                        <div class="date-day">${interview.date}</div>
+                        <div class="date-month">${interview.month}</div>
+                    </div>
+                    <div class="interview-details">
+                        <h3>${interview.title}</h3>
+                        <p><i class="fas fa-building"></i> ${interview.company}</p>
+                        <p><i class="fas fa-clock"></i> ${interview.time} (${interview.timezone})</p>
+                        <div class="interview-tags">
+                            <span class="tag tag-${interview.level}">${interview.level}</span>
+                            <span class="tag tag-${interview.format}">${interview.format}</span>
+                            <span class="tag tag-${interview.type}">${interview.type}</span>
+                        </div>
+                    </div>
+                    <div class="interview-actions">
+                        <button class="btn btn-success" onclick="startInterview(${interview.id})">Начать</button>
+                        <button class="btn btn-secondary" onclick="rescheduleInterview(${interview.id})">Перенести</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function loadInterviewHistory() {
+            // Загрузка истории интервью
+            const history = [
+                {
+                    id: 1,
+                    title: "Frontend Developer - TechCompany",
+                    date: "25 Ноября 2024",
+                    duration: "32 минуты",
+                    status: "passed",
+                    score: 85
+                },
+                {
+                    id: 2,
+                    title: "Full Stack Developer - DataCorp",
+                    date: "20 Ноября 2024",
+                    duration: "15 минут",
+                    status: "failed",
+                    score: 45
+                }
+            ];
+            
+            renderHistory(history);
+        }
+
+        function renderHistory(history) {
+            const container = document.getElementById("history-list");
+            container.innerHTML = history.map(item => `
+                <div class="history-item ${item.status}">
+                    <div class="history-info">
+                        <h4>${item.title}</h4>
+                        <p><i class="fas fa-calendar"></i> ${item.date}</p>
+                        <p><i class="fas fa-clock"></i> Продолжительность: ${item.duration}</p>
+                    </div>
+                    <div class="history-result">
+                        <span class="result-badge ${item.status === 'passed' ? 'success' : 'danger'}">
+                            ${item.status === 'passed' ? 'Пройдено' : 'Провалено'}
+                        </span>
+                        <div class="score">${item.score}/100</div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function editProfile() {
+            showNotification("Редактирование профиля в разработке", "info");
+        }
+
+        function scheduleInterview() {
+            showNotification("Планирование интервью в разработке", "info");
+        }
+
+        function startInterview(id) {
+            window.location.href = 'difficulty.html';
+        }
+
+        function rescheduleInterview(id) {
+            showNotification("Перенос интервью в разработке", "info");
+        }
+
+        function filterHistory(filter) {
+            showNotification(`Фильтр: ${filter}`, "info");
+        }
+
+        function logout() {
+            localStorage.removeItem("vibejam_candidate_data");
+            window.location.href = "index.html";
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement("div");
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === "success" ? "var(--success)" : type === "danger" ? "var(--danger)" : "var(--primary)"};
+                color: white;
+                border-radius: 12px;
+                box-shadow: var(--shadow);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                font-weight: 600;
+                max-width: 300px;
+            `;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = "slideIn 0.3s ease reverse";
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+
+    <style>
+        .profile-section {
+            background: var(--secondary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .profile-avatar {
+            font-size: 4rem;
+            color: var(--primary);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-info h2 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+        }
+
+        .profile-info p {
+            margin: 0 0 1rem 0;
+            color: var(--text-light);
+        }
+
+        .profile-status {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: var(--success);
+            color: white;
+        }
+
+        .candidate-level {
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .stats-section {
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--secondary);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+        }
+
+        .stat-content h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        .stat-change.neutral {
+            color: var(--text-light);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .interviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .interview-card {
+            background: var(--secondary);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .interview-date {
+            background: var(--primary);
+            color: white;
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .date-day {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .date-month {
+            font-size: 0.9rem;
+        }
+
+        .interview-details {
+            flex: 1;
+        }
+
+        .interview-details h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+        }
+
+        .interview-details p {
+            margin: 0.25rem 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .interview-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .tag-hard {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .tag-medium {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .tag-easy {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .tag-remote {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .tag-onsite {
+            background: #fce4ec;
+            color: #ad1457;
+        }
+
+        .tag-coding {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .tag-algorithms {
+            background: #e0f2f1;
+            color: #00695c;
+        }
+
+        .interview-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .history-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--secondary);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-item {
+            background: var(--secondary);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .history-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+        }
+
+        .history-info p {
+            margin: 0.25rem 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .history-result {
+            text-align: right;
+        }
+
+        .result-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-badge.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .result-badge.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .score {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #d63031, #c0392b);
+        }
+
+        .tech-stack-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .tech-stack-section h3 {
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .stack-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stack-category h4 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .tech-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .tech-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .tech-checkbox:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        .tech-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .tech-checkbox span {
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .stack-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+    </style>
+</body>
+</html>

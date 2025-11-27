@@ -1,42 +1,218 @@
 <!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin — VibeJam</title>
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
-<body>
-    <div class="container">
-        <header style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-            <div style="display:flex; gap:12px; align-items:center;">
-                <h1><i class="fas fa-cog"></i> Панель администратора</h1>
-                <a href="index.html" class="btn btn-secondary"><i class="fas fa-home"></i> На главную</a>
-            </div>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Admin — VibeJam</title>
+        <link rel="stylesheet" href="css/styles.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        />
+    </head>
+    <body>
+        <div class="container">
+            <header
+                style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 12px;
+                "
+            >
+                <div style="display: flex; gap: 12px; align-items: center">
+                    <h1><i class="fas fa-cog"></i> Панель администратора</h1>
+                    <a href="index.html" class="btn btn-secondary"
+                        ><i class="fas fa-home"></i> На главную</a
+                    >
+                </div>
 
-            <div style="display:flex; gap:8px; align-items:center;">
-                <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
-                    <i class="fas fa-moon"></i>
-                </button>
-                <input id="admin-username-input" type="text" placeholder="Имя пользователя" style="padding:10px; border-radius:10px; border:1px solid var(--border); width:140px;" />
-                <input id="admin-password-input" type="password" placeholder="Пароль" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
-                <button id="admin-login" class="btn btn-secondary"><i class="fas fa-sign-in-alt"></i> Войти</button>
-                <button id="admin-check-token" class="btn btn-secondary"><i class="fas fa-check"></i> Проверить сессию</button>
-                <button id="admin-logout" class="btn" style="display:none;"><i class="fas fa-sign-out-alt"></i> Выйти</button>
-                <div id="admin-status" class="status-indicator status-offline" style="display:none;">Не авторизован</div>
-            </div>
-            <div style="margin-top:6px; font-size:13px; color:var(--text-light);">
-                <strong>Dev credentials:</strong> username: <code>admin</code> / password: <code>adminpass</code> (for local testing)
-            </div>
-        </header>
+                <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end">
+                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+                        <button
+                            id="theme-toggle"
+                            class="btn btn-secondary"
+                            title="Переключить тему"
+                        >
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <input
+                            id="admin-username-input"
+                            type="text"
+                            placeholder="Имя пользователя"
+                        style="
+                            padding: 8px;
+                            border-radius: 8px;
+                            border: 1px solid var(--border);
+                            width: 120px;
+                            font-size: 0.9rem;
+                        "
+                        />
+                        <input
+                            id="admin-password-input"
+                            type="password"
+                            placeholder="Пароль"
+                        style="
+                            padding: 8px;
+                            border-radius: 8px;
+                            border: 1px solid var(--border);
+                            width: 100px;
+                            font-size: 0.9rem;
+                        "
+                        />
+                        <button id="admin-login" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </button>
+                        <button id="admin-check-token" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;">
+                            <i class="fas fa-check"></i> Проверить
+                        </button>
+                        <button id="admin-logout" class="btn" style="display: none; padding: 8px 16px; font-size: 0.9rem;">
+                            <i class="fas fa-sign-out-alt"></i> Выйти
+                        </button>
+                        <div
+                            id="admin-status"
+                            class="status-indicator status-offline"
+                            style="display: none; font-size: 0.85rem;"
+                        >
+                            Не авторизован
+                        </div>
+                    </div>
+                </div>
+                <div
+                    style="
+                        margin-top: 6px;
+                        font-size: 13px;
+                        color: var(--text-light);
+                    "
+                >
+                    <strong>Dev credentials:</strong> username:
+                    <code>admin</code> / password: <code>adminpass</code> (for
+                    local testing)
+                </div>
+            </header>
 
-        <main id="admin-main" style="display:none;">
-            <section class="main-container" style="grid-template-columns: 1fr 1fr;">
-                <div class="editor-section">
-                    <h2>Загрузка банка задач</h2>
-                                        <p class="mb-1">Загрузите JSON: один объект задачи или массив задач в формате ниже (пример в <a href="examples/tasks-example.json" target="_blank">tasks-example.json</a>):</p>
-                                        <pre style="background:var(--secondary); padding:8px; border-radius:8px; font-size:13px;">{
+            <main id="admin-main" style="display: none">
+                <section class="main-container">
+                    <div class="editor-section">
+                        <h2>Управление кандидатами</h2>
+                        <div class="section-header">
+                            <p>
+                                Добавляйте, редактируйте и управляйте
+                                кандидатами
+                            </p>
+                            <button class="btn" id="add-candidate-btn">
+                                <i class="fas fa-plus"></i> Добавить кандидата
+                            </button>
+                        </div>
+
+                        <hr style="margin: 1.5rem 0" />
+
+                        <h2>Назначение интервью</h2>
+                        <div
+                            class="scheduling-form"
+                            id="scheduling-form"
+                            style="display: none"
+                        >
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Кандидат</label>
+                                    <input
+                                        type="text"
+                                        id="selected-candidate"
+                                        readonly
+                                    />
+                                </div>
+                                <div class="form-group">
+                                    <label>Компания</label>
+                                    <input
+                                        type="text"
+                                        id="company"
+                                        placeholder="Название компании"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Дата</label>
+                                    <input type="date" id="interview-date" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Время</label>
+                                    <input type="time" id="interview-time" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Сложность</label>
+                                    <select id="difficulty">
+                                        <option value="easy">Junior</option>
+                                        <option value="medium">Middle</option>
+                                        <option value="hard">Senior</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button class="btn" id="schedule-interview-btn">
+                                    <i class="fas fa-check"></i> Назначить
+                                </button>
+                                <button
+                                    class="btn btn-secondary"
+                                    id="cancel-schedule-btn"
+                                >
+                                    <i class="fas fa-times"></i> Отмена
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            class="candidates-table-container"
+                            style="width: 100%; overflow-x: auto"
+                        >
+                            <table
+                                class="candidates-table"
+                                style="
+                                    width: 80%;
+                                    min-width: 500px;
+                                    font-size: 0.85rem;
+                                "
+                            >
+                                <thead>
+                                    <tr>
+                                        <th style="width: 120px">Кандидат</th>
+                                        <th style="width: 140px">Контакт</th>
+                                        <th style="width: 150px">Стек</th>
+                                        <th style="width: 70px">Уровень</th>
+                                        <th style="width: 70px">Статус</th>
+                                        <th style="width: 60px">Рейтинг</th>
+                                        <th style="width: 100px">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidates-tbody">
+                                    <!-- Данные будут загружены через JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr style="margin: 1.5rem 0" />
+                        <h2>Загрузка банка задач</h2>
+                        <p class="mb-1">
+                            Загрузите JSON: один объект задачи или массив задач
+                            в формате ниже (пример в
+                            <a
+                                href="examples/tasks-example.json"
+                                target="_blank"
+                                >tasks-example.json</a
+                            >):
+                        </p>
+                        <pre
+                            style="
+                                background: var(--secondary);
+                                padding: 8px;
+                                border-radius: 8px;
+                                font-size: 13px;
+                            "
+                        >
+{
     "title": "Сумма двух чисел",
     "description": "Даны два целых числа A и B. Выведите их сумму.",
     "time_limit_seconds": 1,
@@ -46,94 +222,860 @@
 
     "visible_tests": [{ "input": "1 2\n", "expected": "3\n" }],
     "hidden_tests": [{ "input": "100 100\n", "expected": "200\n" }]
-}</pre>
-                    <input id="tasks-file" type="file" accept="application/json" />
-                    <div style="margin-top:8px; font-size:13px; color:var(--text-light);">Пример формата: <a href="examples/tasks-example.json" target="_blank">tasks-example.json</a></div>
-                    <div style="margin-top:1rem; display:flex; gap:0.5rem;">
-                        <button id="upload-btn" class="btn"><i class="fas fa-upload"></i> Загрузить</button>
-                        <button id="preview-btn" class="btn btn-secondary"><i class="fas fa-eye"></i> Предпросмотр</button>
-                        <button id="get-server-tasks" class="btn btn-secondary"><i class="fas fa-download"></i> Получить задачи с сервера</button>
-                        <button id="clear-btn" class="btn btn-secondary"><i class="fas fa-trash-alt"></i> Очистить</button>
-                    </div>
-
-                    <div id="tasks-preview" class="tests mt-2" style="display:none;"></div>
-                    <div id="tasks-table" class="tests mt-2" style="display:none; overflow:auto; max-height:300px;"></div>
-
-                    <hr style="margin:1.5rem 0;" />
-
-                    <h2>Параметры интервью</h2>
-                    <label>Количество задач</label>
-                    <input id="param-count" type="number" min="1" value="3" style="width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid var(--border);" />
-                    <label style="margin-top:0.75rem; display:block;">Время на задачу (мин)</label>
-                    <input id="param-time" type="number" min="1" value="20" style="width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid var(--border);" />
-                    <label style="margin-top:0.75rem; display:block;">Уровень сложности</label>
-                    <select id="param-level" style="width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid var(--border);">
-                        <option value="easy">easy</option>
-                        <option value="medium" selected>medium</option>
-                        <option value="hard">hard</option>
-                    </select>
-                    <div style="margin-top:12px; display:flex; gap:0.5rem;">
-                        <button id="save-params" class="btn"><i class="fas fa-save"></i> Сохранить</button>
-                        <button id="load-params" class="btn btn-secondary"><i class="fas fa-download"></i> Загрузить</button>
-                    </div>
-                </div>
-
-                <div class="chat-section">
-                    <h2>Результаты интервью</h2>
-                    <p class="mb-1">Просмотр результатов в унифицированном формате. Выберите источник (локальный mock или backend).</p>
-                    <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:0.5rem; align-items:center;">
-                        <div style="display:flex; gap:8px;">
-                            <select id="results-source" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border);">
-                                <option value="mock">mock (frontend)</option>
-                                <option value="backend">backend API</option>
-                            </select>
-                            <button id="fetch-results" class="btn"><i class="fas fa-sync"></i> Обновить</button>
+}</pre
+                        >
+                        <input
+                            id="tasks-file"
+                            type="file"
+                            accept="application/json"
+                        />
+                        <div
+                            style="
+                                margin-top: 8px;
+                                font-size: 13px;
+                                color: var(--text-light);
+                            "
+                        >
+                            Пример формата:
+                            <a
+                                href="examples/tasks-example.json"
+                                target="_blank"
+                                >tasks-example.json</a
+                            >
                         </div>
-                        <div style="text-align:right; font-size:13px; color:var(--text-light);">Фильтры и табличный просмотр ниже</div>
-                    </div>
+                        <div
+                            style="margin-top: 1rem; display: flex; gap: 0.5rem"
+                        >
+                            <button id="upload-btn" class="btn">
+                                <i class="fas fa-upload"></i> Загрузить
+                            </button>
+                            <button id="preview-btn" class="btn btn-secondary">
+                                <i class="fas fa-eye"></i> Предпросмотр
+                            </button>
+                            <button
+                                id="get-server-tasks"
+                                class="btn btn-secondary"
+                            >
+                                <i class="fas fa-download"></i> Получить задачи
+                                с сервера
+                            </button>
+                            <button id="clear-btn" class="btn btn-secondary">
+                                <i class="fas fa-trash-alt"></i> Очистить
+                            </button>
+                        </div>
 
-                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom:8px;">
-                        <input id="filter-candidate" placeholder="Кандидат (contains)" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
-                        <input id="filter-task" placeholder="Задача (id или title)" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
-                        <div style="display:flex; gap:8px;">
-                            <input id="filter-date-from" type="date" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
-                            <input id="filter-date-to" type="date" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
+                        <div
+                            id="tasks-preview"
+                            class="tests mt-2"
+                            style="display: none"
+                        ></div>
+                        <div
+                            id="tasks-table"
+                            class="tests mt-2"
+                            style="
+                                display: none;
+                                overflow: auto;
+                                max-height: 300px;
+                            "
+                        ></div>
+
+                        <hr style="margin: 1.5rem 0" />
+
+                        <h2>Параметры интервью</h2>
+                        <label>Количество задач</label>
+                        <input
+                            id="param-count"
+                            type="number"
+                            min="1"
+                            value="3"
+                            style="
+                                width: 100%;
+                                padding: 10px;
+                                margin-top: 6px;
+                                border-radius: 10px;
+                                border: 1px solid var(--border);
+                            "
+                        />
+                        <label style="margin-top: 0.75rem; display: block"
+                            >Время на задачу (мин)</label
+                        >
+                        <input
+                            id="param-time"
+                            type="number"
+                            min="1"
+                            value="20"
+                            style="
+                                width: 100%;
+                                padding: 10px;
+                                margin-top: 6px;
+                                border-radius: 10px;
+                                border: 1px solid var(--border);
+                            "
+                        />
+                        <label style="margin-top: 0.75rem; display: block"
+                            >Уровень сложности</label
+                        >
+                        <select
+                            id="param-level"
+                            style="
+                                width: 100%;
+                                padding: 10px;
+                                margin-top: 6px;
+                                border-radius: 10px;
+                                border: 1px solid var(--border);
+                            "
+                        >
+                            <option value="easy">easy</option>
+                            <option value="medium" selected>medium</option>
+                            <option value="hard">hard</option>
+                        </select>
+                        <div
+                            style="margin-top: 12px; display: flex; gap: 0.5rem"
+                        >
+                            <button id="save-params" class="btn">
+                                <i class="fas fa-save"></i> Сохранить
+                            </button>
+                            <button id="load-params" class="btn btn-secondary">
+                                <i class="fas fa-download"></i> Загрузить
+                            </button>
                         </div>
                     </div>
-                    <div style="display:flex; gap:8px; margin-bottom:8px;">
-                        <button id="filter-apply" class="btn btn-secondary">Применить фильтр</button>
-                        <button id="filter-clear" class="btn">Сбросить</button>
-                    </div>
 
-                    <div id="results-table" style="max-height:520px; overflow:auto; background:white; border-radius:12px; padding:12px; border:1px solid var(--border);"></div>
-
-                    <div id="results-table-pager" style="margin-top:8px; font-size:13px; color:var(--text-light); display:flex; gap:8px; align-items:center; justify-content:space-between;">
-                        <div style="display:flex; gap:6px; align-items:center;">
-                            <button id="page-first" class="btn btn-secondary"><<</button>
-                            <button id="page-prev" class="btn btn-secondary"><</button>
-                            <button id="page-next" class="btn btn-secondary">></button>
-                            <button id="page-last" class="btn btn-secondary">>></button>
+                    <div class="chat-section">
+                        <h2>Результаты интервью</h2>
+                        <p class="mb-1">
+                            Просмотр результатов в унифицированном формате.
+                            Выберите источник (локальный mock или backend).
+                        </p>
+                        <div
+                            style="
+                                display: grid;
+                                grid-template-columns: 1fr auto;
+                                gap: 8px;
+                                margin-bottom: 0.5rem;
+                                align-items: center;
+                            "
+                        >
+                            <div style="display: flex; gap: 8px">
+                                <select
+                                    id="results-source"
+                                    style="
+                                        flex: 1;
+                                        padding: 10px;
+                                        border-radius: 10px;
+                                        border: 1px solid var(--border);
+                                    "
+                                >
+                                    <option value="mock">
+                                        mock (frontend)
+                                    </option>
+                                    <option value="backend">backend API</option>
+                                </select>
+                                <button id="fetch-results" class="btn">
+                                    <i class="fas fa-sync"></i> Обновить
+                                </button>
+                            </div>
+                            <div
+                                style="
+                                    text-align: right;
+                                    font-size: 13px;
+                                    color: var(--text-light);
+                                "
+                            >
+                                Фильтры и табличный просмотр ниже
+                            </div>
                         </div>
-                        <div id="results-pager-text"> </div>
+
+                        <div
+                        style="
+                            display: flex;
+                            flex-direction: column;
+                            gap: 6px;
+                            margin-bottom: 8px;
+                        "
+                        >
+                            <input
+                                id="filter-candidate"
+                                placeholder="Кандидат (contains)"
+                                style="
+                                    padding: 8px;
+                                    border-radius: 8px;
+                                    border: 1px solid var(--border);
+                                "
+                            />
+                            <input
+                                id="filter-task"
+                                placeholder="Задача (id или title)"
+                                style="
+                                    padding: 8px;
+                                    border-radius: 8px;
+                                    border: 1px solid var(--border);
+                                "
+                            />
+                            <div style="display: flex; gap: 8px">
+                            <input
+                                id="filter-candidate"
+                                placeholder="Кандидат"
+                                style="
+                                    padding: 4px;
+                                    border-radius: 4px;
+                                    border: 1px solid var(--border);
+                                    font-size: 0.75rem;
+                                    height: 28px;
+                                "
+                            />
+                            <input
+                                id="filter-task"
+                                placeholder="Задача"
+                                style="
+                                    padding: 4px;
+                                    border-radius: 4px;
+                                    border: 1px solid var(--border);
+                                    font-size: 0.75rem;
+                                    height: 28px;
+                                "
+                            />
+                            <div
+                                style="
+                                    display: flex;
+                                    gap: 4px;
+                                "
+                            >
+                                <input
+                                    id="filter-date-from"
+                                    type="date"
+                                    style="
+                                        padding: 4px;
+                                        border-radius: 4px;
+                                        border: 1px solid var(--border);
+                                        font-size: 0.75rem;
+                                        height: 28px;
+                                        flex: 1;
+                                    "
+                                />
+                                <input
+                                    id="filter-date-to"
+                                    type="date"
+                                    style="
+                                        padding: 4px;
+                                        border-radius: 4px;
+                                        border: 1px solid var(--border);
+                                        font-size: 0.75rem;
+                                        height: 28px;
+                                        flex: 1;
+                                    "
+                                />
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; gap: 8px; margin-bottom: 8px"
+                        >
+                            <button id="filter-apply" class="btn btn-secondary">
+                                Применить фильтр
+                            </button>
+                            <button id="filter-clear" class="btn">
+                                Сбросить
+                            </button>
+                        </div>
+
+                        <div
+                            id="results-table"
+                            style="
+                                max-height: 520px;
+                                overflow: auto;
+                                background: white;
+                                border-radius: 12px;
+                                padding: 12px;
+                                border: 1px solid var(--border);
+                            "
+                        ></div>
+
+                        <div
+                            id="results-table-pager"
+                            style="
+                                margin-top: 8px;
+                                font-size: 13px;
+                                color: var(--text-light);
+                                display: flex;
+                                gap: 8px;
+                                align-items: center;
+                                justify-content: space-between;
+                            "
+                        >
+                            <div
+                                style="
+                                    display: flex;
+                                    gap: 6px;
+                                    align-items: center;
+                                "
+                            >
+                                <button
+                                    id="page-first"
+                                    class="btn btn-secondary"
+                                >
+                                    <<
+                                </button>
+                                <button
+                                    id="page-prev"
+                                    class="btn btn-secondary"
+                                >
+                                    <
+                                </button>
+                                <button
+                                    id="page-next"
+                                    class="btn btn-secondary"
+                                >
+                                    >
+                                </button>
+                                <button
+                                    id="page-last"
+                                    class="btn btn-secondary"
+                                >
+                                    >>
+                                </button>
+                            </div>
+                            <div id="results-pager-text"></div>
+                        </div>
+
+                        <div
+                            style="margin-top: 1rem; display: flex; gap: 0.5rem"
+                        >
+                            <button id="export-json" class="btn">
+                                <i class="fas fa-file-export"></i> Экспорт JSON
+                            </button>
+                            <button id="export-pdf" class="btn btn-secondary">
+                                <i class="fas fa-file-pdf"></i> Экспорт PDF
+                            </button>
+                            <button id="export-csv" class="btn btn-secondary">
+                                <i class="fas fa-file-csv"></i> Экспорт CSV
+                            </button>
+                        </div>
                     </div>
+                </section>
+            </main>
 
-                    <div style="margin-top:1rem; display:flex; gap:0.5rem;">
-                        <button id="export-json" class="btn"><i class="fas fa-file-export"></i> Экспорт JSON</button>
-                        <button id="export-pdf" class="btn btn-secondary"><i class="fas fa-file-pdf"></i> Экспорт PDF</button>
-                        <button id="export-csv" class="btn btn-secondary"><i class="fas fa-file-csv"></i> Экспорт CSV</button>
-                    </div>
-                </div>
-            </section>
-        </main>
+            <footer>
+                <p>Админ-панель VibeJam — управление задачами и отчетами</p>
+            </footer>
+        </div>
 
-        <footer>
-            <p>Админ-панель VibeJam — управление задачами и отчетами</p>
-        </footer>
-    </div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+        <script src="js/api.js"></script>
+        <script src="js/admin.js"></script>
+        <script src="js/pdf-export.js"></script>
+        <script>
+            // Добавляем функционал управления кандидатами
+            document.addEventListener("DOMContentLoaded", function () {
+                loadCandidates();
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/admin.js"></script>
-    <script src="js/pdf-export.js"></script>
-</body>
+                document
+                    .getElementById("add-candidate-btn")
+                    .addEventListener("click", addCandidate);
+                document
+                    .getElementById("schedule-interview-btn")
+                    .addEventListener("click", scheduleInterview);
+                document
+                    .getElementById("cancel-schedule-btn")
+                    .addEventListener("click", closeScheduling);
+            });
+
+            function loadCandidates() {
+                let candidates = JSON.parse(
+                    localStorage.getItem("vibejam_candidates") || "[]",
+                );
+
+                if (candidates.length === 0) {
+                    candidates = [
+                        {
+                            id: 1,
+                            name: "Александр К.",
+                            email: "alexander.kondakov@example.com",
+                            stack: ["JavaScript", "React", "Node.js"],
+                            level: "Middle",
+                            status: "active",
+                            rating: 4.2,
+                        },
+                        {
+                            id: 2,
+                            name: "Мария П.",
+                            email: "maria.petrova@example.com",
+                            stack: ["Python", "Django", "PostgreSQL"],
+                            level: "Senior",
+                            status: "active",
+                            rating: 4.8,
+                        },
+                    ];
+                    localStorage.setItem(
+                        "vibejam_candidates",
+                        JSON.stringify(candidates),
+                    );
+                }
+
+                renderCandidates(candidates);
+            }
+
+            function renderCandidates(candidates) {
+                const tbody = document.getElementById("candidates-tbody");
+                tbody.innerHTML = candidates
+                    .map(
+                        (candidate) => `
+                <tr>
+                    <td>
+                        <div class="candidate-info">
+                            <div class="candidate-avatar">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div>
+                                <div class="candidate-name">${candidate.name}</div>
+                                <div class="candidate-id">ID: ${candidate.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${candidate.email}</td>
+                    <td>
+                        <div class="tech-stack">
+                            ${candidate.stack.map((tech) => `<span class="tech-tag">${tech}</span>`).join("")}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="level-badge level-${candidate.level}">${candidate.level}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-${candidate.status}">
+                            ${candidate.status === "active" ? "Активен" : "Неактивен"}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="rating">
+                            <i class="fas fa-star"></i> ${candidate.rating}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="scheduleForCandidate(${candidate.id})" title="Назначить интервью">
+                                <i class="fas fa-calendar-plus"></i> Назначить
+                            </button>
+                            <button class="btn-icon btn-secondary" onclick="editCandidate(${candidate.id})" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon btn-danger" onclick="deleteCandidate(${candidate.id})" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `,
+                    )
+                    .join("");
+            }
+
+            function addCandidate() {
+                const name = prompt("Имя кандидата:");
+                if (!name) return;
+
+                const email = prompt("Email кандидата:");
+                if (!email) return;
+
+                const stack = prompt("Стек технологий (через запятую):")
+                    .split(",")
+                    .map((s) => s.trim());
+                const level =
+                    prompt("Уровень (Junior/Middle/Senior):") || "Junior";
+
+                const candidates = JSON.parse(
+                    localStorage.getItem("vibejam_candidates") || "[]",
+                );
+                const newCandidate = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    stack,
+                    level,
+                    status: "active",
+                    rating: 0,
+                };
+
+                candidates.push(newCandidate);
+                localStorage.setItem(
+                    "vibejam_candidates",
+                    JSON.stringify(candidates),
+                );
+
+                loadCandidates();
+                showNotification("Кандидат добавлен", "success");
+            }
+
+            function editCandidate(id) {
+                showNotification("Редактирование в разработке", "info");
+            }
+
+            function deleteCandidate(id) {
+                if (!confirm("Удалить кандидата?")) return;
+
+                const candidates = JSON.parse(
+                    localStorage.getItem("vibejam_candidates") || "[]",
+                );
+                const filtered = candidates.filter((c) => c.id !== id);
+                localStorage.setItem(
+                    "vibejam_candidates",
+                    JSON.stringify(filtered),
+                );
+
+                loadCandidates();
+                showNotification("Кандидат удален", "success");
+            }
+
+            function scheduleForCandidate(id) {
+                const candidates = JSON.parse(
+                    localStorage.getItem("vibejam_candidates") || "[]",
+                );
+                const candidate = candidates.find((c) => c.id === id);
+
+                if (candidate) {
+                    document.getElementById("selected-candidate").value =
+                        `${candidate.name} (${candidate.email})`;
+                    document.getElementById(
+                        "selected-candidate",
+                    ).dataset.candidateId = id;
+                    document.getElementById("scheduling-form").style.display =
+                        "block";
+
+                    const today = new Date().toISOString().split("T")[0];
+                    document.getElementById("interview-date").min = today;
+                }
+            }
+
+            function closeScheduling() {
+                document.getElementById("scheduling-form").style.display =
+                    "none";
+                document.getElementById("selected-candidate").value = "";
+                document.getElementById(
+                    "selected-candidate",
+                ).dataset.candidateId = "";
+                document.getElementById("company").value = "";
+                document.getElementById("interview-date").value = "";
+                document.getElementById("interview-time").value = "";
+            }
+
+            function scheduleInterview() {
+                const candidateId =
+                    document.getElementById("selected-candidate").dataset
+                        .candidateId;
+                const company = document.getElementById("company").value;
+                const date = document.getElementById("interview-date").value;
+                const time = document.getElementById("interview-time").value;
+                const difficulty = document.getElementById("difficulty").value;
+
+                if (!company || !date || !time) {
+                    showNotification("Заполните обязательные поля", "danger");
+                    return;
+                }
+
+                const interviews = JSON.parse(
+                    localStorage.getItem("vibejam_scheduled_interviews") ||
+                        "[]",
+                );
+                const newInterview = {
+                    id: Date.now(),
+                    candidateId: parseInt(candidateId),
+                    company,
+                    date,
+                    time,
+                    difficulty,
+                    status: "scheduled",
+                    createdAt: new Date().toISOString(),
+                };
+
+                interviews.push(newInterview);
+                localStorage.setItem(
+                    "vibejam_scheduled_interviews",
+                    JSON.stringify(interviews),
+                );
+
+                closeScheduling();
+                showNotification("Интервью назначено", "success");
+            }
+
+            function showNotification(message, type) {
+                const notification = document.createElement("div");
+                notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === "success" ? "var(--success)" : type === "danger" ? "var(--danger)" : "var(--primary)"};
+                color: white;
+                border-radius: 12px;
+                box-shadow: var(--shadow);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                font-weight: 600;
+                max-width: 300px;
+            `;
+                notification.textContent = message;
+
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = "slideIn 0.3s ease reverse";
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        </script>
+
+        <style>
+            .section-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+            }
+
+            .candidates-table-container {
+                background: var(--secondary);
+                border-radius: var(--radius);
+                overflow: hidden;
+                border: 1px solid var(--border);
+                margin-bottom: 1rem;
+                max-width: 1200px;
+            }
+
+            .candidates-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .candidates-table th {
+                background: var(--primary);
+                color: white;
+                padding: 0.75rem;
+                text-align: left;
+                font-weight: 600;
+                font-size: 0.9rem;
+            }
+
+            .candidates-table td {
+                padding: 0.75rem;
+                border-bottom: 1px solid var(--border);
+                font-size: 0.9rem;
+            }
+
+            .candidate-info {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .candidate-avatar {
+                font-size: 1.5rem;
+                color: var(--primary);
+            }
+
+            .candidate-name {
+                font-weight: 600;
+                color: var(--text);
+            }
+
+            .candidate-id {
+                font-size: 0.7rem;
+                color: var(--text-light);
+            }
+
+            .tech-stack {
+                display: flex;
+                gap: 0.25rem;
+                flex-wrap: wrap;
+            }
+
+            .tech-tag {
+                background: var(--primary);
+                color: white;
+                padding: 0.2rem 0.4rem;
+                border-radius: 8px;
+                font-size: 0.6rem;
+                font-weight: 600;
+            }
+
+            .level-badge {
+                padding: 0.2rem 0.5rem;
+                border-radius: 12px;
+                font-size: 0.7rem;
+                font-weight: 600;
+            }
+
+            .level-junior {
+                background: #e8f5e8;
+                color: #2e7d32;
+            }
+
+            .level-middle {
+                background: #fff3e0;
+                color: #ef6c00;
+            }
+
+            .level-senior {
+                background: #ffebee;
+                color: #c62828;
+            }
+
+            .status-badge {
+                padding: 0.2rem 0.5rem;
+                border-radius: 12px;
+                font-size: 0.7rem;
+                font-weight: 600;
+            }
+
+            .status-active {
+                background: var(--success);
+                color: white;
+            }
+
+            .status-inactive {
+                background: var(--text-light);
+                color: white;
+            }
+
+            .rating {
+                color: var(--primary);
+                font-weight: 600;
+                font-size: 0.9rem;
+            }
+
+            .action-buttons {
+                display: flex;
+                gap: 0.25rem;
+            }
+
+            .btn-icon {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+                font-size: 0.7rem;
+            }
+
+            .btn-icon:hover {
+                transform: scale(1.1);
+            }
+
+            .btn-primary {
+                background: var(--gradient);
+                color: white;
+            }
+
+            .btn-secondary {
+                background: white;
+                color: var(--primary);
+                border: 2px solid var(--border);
+            }
+
+            .btn-secondary:hover {
+                background: var(--secondary);
+            }
+
+            .btn-danger {
+                background: var(--danger);
+                color: white;
+            }
+
+            .scheduling-form {
+                background: var(--secondary);
+                border-radius: var(--radius);
+                padding: 1.5rem;
+                border: 1px solid var(--border);
+                margin-bottom: 1rem;
+                max-width: 800px;
+            }
+
+            .form-row {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .form-group {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .form-group label {
+                font-weight: 600;
+                color: var(--text);
+                font-size: 0.9rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                padding: 0.5rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                background: var(--background);
+                color: var(--text);
+                font-size: 0.9rem;
+            }
+
+            .form-actions {
+                display: flex;
+                gap: 1rem;
+                justify-content: flex-end;
+            }
+
+            /* Override main-container for admin panel */
+            body main .main-container {
+                display: grid !important;
+                grid-template-columns: 800px calc(100% - 800px - 1rem) !important;
+                gap: 1rem !important;
+                margin-bottom: 2rem !important;
+                align-items: start !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Fix left column overflow */
+            .editor-section {
+                overflow-x: auto !important;
+                max-width: 800px !important;
+                background: white !important;
+                border-radius: var(--radius) !important;
+                padding: 1.5rem !important;
+                box-shadow: var(--shadow) !important;
+                border: 1px solid var(--border) !important;
+            }
+
+            .chat-section {
+                max-width: 100% !important;
+                overflow-x: hidden !important;
+                box-sizing: border-box !important;
+                background: white !important;
+                border-radius: var(--radius) !important;
+                padding: 1.5rem !important;
+                box-shadow: var(--shadow) !important;
+                border: 1px solid var(--border) !important;
+            }
+
+            .chat-section {
+                max-width: 100% !important;
+                overflow-x: hidden !important;
+                box-sizing: border-box !important;
+                background: rgba(
+                    0,
+                    255,
+                    0,
+                    0.1
+                ); /* Debug: green background for right column */
+            }
+        </style>
+    </body>
 </html>
