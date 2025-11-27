@@ -15,8 +15,10 @@ from .schemas import ChatRequest, RunCodeRequest
 
 from sqlalchemy.orm import Session
 
-from backend.app.database import engine, get_db
-from backend.app import models
+from .database import engine, get_db
+from . import models
+from .seed_data import seed_database
+from .admin_api import router as admin_router
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
@@ -29,8 +31,16 @@ app.add_middleware(
 
 # Pydantic-модель `ChatRequest` и TASKS вынесены в `app.schemas`
 # Подключаем роутеры, перенесённые в отдельные модули
-app.include_router(run_router)
-app.include_router(task_router)
+# app.include_router(run_router)
+# app.include_router(task_router)
+
+app.include_router(admin_router, prefix="/api/admin")
+
+@app.on_event("startup")
+async def startup_event():
+    """Инициализация при запуске"""
+    models.Base.metadata.create_all(bind=engine)
+    seed_database()
 
 # Filesystem storage (backend/data/tasks.json and backend/data/results.json)
 BASE_DIR = Path(__file__).resolve().parents[1]
