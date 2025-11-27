@@ -1,6 +1,13 @@
 # VibeCode-hack
 bibas and bobas two dolboebas
 # how to run the site
+
+Перейдите в папку docker-images и соберите оттуда:
+
+```docker build -t sandbox-cpp:latest -f cpp/Dockerfile .```
+
+```docker build -t sandbox-python:latest -f python/Dockerfile .```
+
 - python3 -m venv venv
 - source venv/bin/activate
 - pip install -r backend/requirements.txt
@@ -10,4 +17,5 @@ bibas and bobas two dolboebas
 - python3 -m http.server 5500
 
 - site: http://127.0.0.1:5500
+
 
