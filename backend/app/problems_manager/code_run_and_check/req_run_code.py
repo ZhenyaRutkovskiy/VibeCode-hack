@@ -45,7 +45,7 @@ async def run_code(req: RunCodeRequest):
 
     try:
         code = req.code
-        task_id = 0  # req.task_id
+        task_id = int(req.task_id)
         language = req.language.lower()  # Получаем язык
 
         print(f"Running {language} code for task {task_id}")  # DEBUG
