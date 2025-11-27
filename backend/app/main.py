@@ -10,22 +10,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from . import models
+from .admin_api import router as admin_router
 from .database import engine, get_db
 from .problems_manager.code_run_and_check.req_run_code import router as run_router
 from .problems_manager.get_task_manager.req_get_task import router as task_router
-from .schemas import ChatRequest, RunCodeRequest
-
-from sqlalchemy.orm import Session
-
-from .database import engine, get_db
-from . import models
+from .schemas import ChatRequest
 from .seed_data import seed_database
-from .admin_api import router as admin_router
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -33,10 +36,11 @@ app.add_middleware(
 
 # Pydantic-модель `ChatRequest` и TASKS вынесены в `app.schemas`
 # Подключаем роутеры, перенесённые в отдельные модули
-# app.include_router(run_router)
-# app.include_router(task_router)
+app.include_router(run_router)
+app.include_router(task_router)
 
 app.include_router(admin_router, prefix="/api/admin")
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -44,11 +48,15 @@ async def startup_event():
     models.Base.metadata.create_all(bind=engine)
     seed_database()
 
+
 # Filesystem storage (backend/data/tasks.json and backend/data/results.json)
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BASE_DIR / "data"
 TASKS_FILE = DATA_DIR / "tasks.json"
 RESULTS_FILE = DATA_DIR / "results.json"
+
+# Глобальная переменная для хранения задач
+TASKS = {}
 
 
 def ensure_data_dir():
@@ -213,7 +221,7 @@ def verify_admin(auth: str = Header(None, alias="Authorization")):
     # Временная заглушка: если нет токена или он невалидный, все равно пропускаем
     # TODO: Убрать заглушку после настройки нормальной авторизации
     return True
-    
+
     # Оригинальный код (закомментирован)
     # if not auth or not auth.lower().startswith("bearer "):
     #     raise HTTPException(
@@ -250,7 +258,7 @@ async def chat(req: ChatRequest):
         import re
 
         # Берем только первое предложение
-        sentences = re.findall(r'[^.!?]+[.!?]', ai_reply)
+        sentences = re.findall(r"[^.!?]+[.!?]", ai_reply)
 
         if sentences:
             final_reply = sentences[0].strip()
@@ -258,12 +266,14 @@ async def chat(req: ChatRequest):
             final_reply = "В Python массивы реализуются через списки."
 
         # Удаляем любые размышления
-        final_reply = re.sub(r'^.*?(?=[А-ЯA-Z])', '', final_reply)
+        final_reply = re.sub(r"^.*?(?=[А-ЯA-Z])", "", final_reply)
 
         return {"reply": final_reply}
 
     except Exception as e:
         return {"reply": "В Python массивы реализуются через списки."}
+
+
 # @app.post("/api/run_code")
 # async def run_code(req: RunCodeRequest):
 #     task = TASKS.get(req.task_id)
@@ -311,6 +321,7 @@ async def get_task(task_id: str):
         raise HTTPException(status_code=404, detail="Task not found")
     return task
 
+
 ensure_data_dir()
 load_tasks_from_file()
 
@@ -336,11 +347,15 @@ async def admin_upload_tasks(tasks_list: List[Dict], ok: bool = Depends(verify_a
 async def admin_login(payload: Dict):
     username = payload.get("username") if isinstance(payload, dict) else None
     pwd = payload.get("password") if isinstance(payload, dict) else None
-    
+
     # Временная заглушка: всегда пропускаем admin/adminpass
     if username == "admin" and pwd == "adminpass":
-        return {"status": "ok", "token": "dummy-token", "expires_at": "2099-12-31T23:59:59Z"}
-    
+        return {
+            "status": "ok",
+            "token": "dummy-token",
+            "expires_at": "2099-12-31T23:59:59Z",
+        }
+
     # Оригинальная проверка (можно оставить для других комбинаций)
     if not username or not pwd or username != ADMIN_USERNAME or pwd != ADMIN_PASSWORD:
         raise HTTPException(status_code=400, detail="Invalid credentials")

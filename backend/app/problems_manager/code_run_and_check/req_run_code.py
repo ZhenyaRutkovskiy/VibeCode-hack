@@ -1,18 +1,22 @@
+import os
+import sys
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-import sys
-import os
+
 from ..get_task_manager.load_task import get_path
+
 current_dir = os.path.dirname(__file__)
-backend_path = os.path.abspath(os.path.join(current_dir, '..', '..', '..'))
+backend_path = os.path.abspath(os.path.join(current_dir, "..", "..", ".."))
 sys.path.insert(0, backend_path)
-from llm_client import call_llm, clean_response
-import os
-import shutil
-import uuid
-import subprocess
 import json
+import os
 import pathlib
+import shutil
+import subprocess
+import uuid
+
+from llm_client import call_llm, clean_response
 
 APP_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -43,7 +47,7 @@ async def run_code(req: RunCodeRequest):
 
     try:
         code = req.code
-        task_id = 0  # req.task_id
+        task_id = req.task_id
         language = req.language.lower()  # Получаем язык
 
         print(f"Running {language} code for task {task_id}")  # DEBUG
@@ -143,6 +147,10 @@ async def run_code(req: RunCodeRequest):
                 all_tests = result.get("visible_results", []) + result.get(
                     "hidden_results", []
                 )
+                # Добавляем test_id и stdout для фронтенда
+                for i, test in enumerate(all_tests):
+                    test["test_id"] = i + 1
+                    test["stdout"] = test.get("output", "")
                 total_tests = len(all_tests)
                 total_passed = sum(1 for test in all_tests if test.get("passed", False))
 
@@ -171,8 +179,12 @@ async def run_code(req: RunCodeRequest):
                             task_info = req.current_state.get("task_info", {})
                             prompt_parts.append(f"ЗАДАЧА: {task_info.get('title', '')}")
 
-                        prompt_parts.append(f"КОД ПОЛЬЗОВАТЕЛЯ:\n```{language}\n{code}\n```")
-                        prompt_parts.append(f"РЕЗУЛЬТАТЫ ТЕСТОВ: {total_passed}/{total_tests} пройдено")
+                        prompt_parts.append(
+                            f"КОД ПОЛЬЗОВАТЕЛЯ:\n```{language}\n{code}\n```"
+                        )
+                        prompt_parts.append(
+                            f"РЕЗУЛЬТАТЫ ТЕСТОВ: {total_passed}/{total_tests} пройдено"
+                        )
 
                         # ЧЕТКИЕ ИНСТРУКЦИИ ДЛЯ ОТВЕТА НА ВОПРОС
                         prompt_parts.append("""
@@ -205,19 +217,26 @@ async def run_code(req: RunCodeRequest):
                         if req.current_state:
                             task_info = req.current_state.get("task_info", {})
                             prompt_parts.append(f"ЗАДАЧА: {task_info.get('title', '')}")
-                            prompt_parts.append(f"ОПИСАНИЕ: {task_info.get('description', '')}")
+                            prompt_parts.append(
+                                f"ОПИСАНИЕ: {task_info.get('description', '')}"
+                            )
 
                         prompt_parts.append(f"КОД:\n```{language}\n{code}\n```")
-                        prompt_parts.append(f"РЕЗУЛЬТАТЫ: {total_passed}/{total_tests} тестов")
+                        prompt_parts.append(
+                            f"РЕЗУЛЬТАТЫ: {total_passed}/{total_tests} тестов"
+                        )
 
                         # Детали непройденных тестов
                         if total_passed < total_tests and all_tests:
-                            failed_tests = [t for t in all_tests if not t.get('passed', False)]
+                            failed_tests = [
+                                t for t in all_tests if not t.get("passed", False)
+                            ]
                             if failed_tests:
                                 prompt_parts.append("ДАННЫЕ НЕПРОЙДЕННЫХ ТЕСТОВ:")
                                 for test in failed_tests[:2]:
                                     prompt_parts.append(
-                                        f"Ввод: '{test.get('input', '')}' | Ожидалось: '{test.get('expected', '')}' | Получено: '{test.get('stdout', '')}'")
+                                        f"Ввод: '{test.get('input', '')}' | Ожидалось: '{test.get('expected', '')}' | Получено: '{test.get('stdout', '')}'"
+                                    )
 
                         # СУПЕР-ЧЕТКИЕ ИНСТРУКЦИИ ДЛЯ АНАЛИЗА ТЕСТОВ
                         prompt_parts.append("""
@@ -237,7 +256,7 @@ async def run_code(req: RunCodeRequest):
 
                 ЗАПРЕЩЕНО:
                 - Начинать с "Давайте посмотрим на проблему"
-                - Рассуждать "возможно", "вероятно", "может быть"  
+                - Рассуждать "возможно", "вероятно", "может быть"
                 - Писать больше 3 предложений
                 - Анализировать что-то кроме кода и тестов
                 """)
@@ -247,22 +266,25 @@ async def run_code(req: RunCodeRequest):
 
                     # ДОПОЛНИТЕЛЬНАЯ ПРОВЕРКА - убираем размышления регуляркой
                     import re
+
                     # Удаляем фразы-размышления
                     patterns = [
-                        r'Давайте посмотрим на проблему[^.]*\.',
-                        r'Возможно[^.]*\.',
-                        r'Вероятно[^.]*\.',
-                        r'Может быть[^.]*\.',
-                        r'Другой вариант[^.]*\.',
-                        r'Тогда почему[^.]*\.',
+                        r"Давайте посмотрим на проблему[^.]*\.",
+                        r"Возможно[^.]*\.",
+                        r"Вероятно[^.]*\.",
+                        r"Может быть[^.]*\.",
+                        r"Другой вариант[^.]*\.",
+                        r"Тогда почему[^.]*\.",
                     ]
 
                     for pattern in patterns:
-                        ai_reply = re.sub(pattern, '', ai_reply)
+                        ai_reply = re.sub(pattern, "", ai_reply)
 
                     # Оставляем только первые 2 предложения
-                    sentences = re.split(r'[.!?]+', ai_reply)
-                    ai_reply = '. '.join([s.strip() for s in sentences[:2] if s.strip()]) + '.'
+                    sentences = re.split(r"[.!?]+", ai_reply)
+                    ai_reply = (
+                        ". ".join([s.strip() for s in sentences[:2] if s.strip()]) + "."
+                    )
 
                 except Exception as e:
                     print(f"AI analysis error: {e}")
@@ -274,7 +296,7 @@ async def run_code(req: RunCodeRequest):
                     "interviewer_comment": interviewer_comment,
                     "language": language,
                     "ai_reply": ai_reply,
-                    "meta_info": "pipiska"
+                    "meta_info": "pipiska",
                 }
 
             except Exception as e:
