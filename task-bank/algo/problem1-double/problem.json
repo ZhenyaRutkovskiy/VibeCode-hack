@@ -1,0 +1,32 @@
+{
+  "id": "1",
+  "title": "Удвоить число",
+  "description": "Реализуйте функцию solution(x), возвращающую x * 2.",
+  "time_limit_seconds": 1,
+  "memory_limit_mb": 64,
+  "checker_type": "custom",
+  "languages": ["python", "cpp", "javascript", "go"],
+  "stack": ["python", "cpp", "javascript", "go"],
+
+  "visible_tests": [
+    {
+      "input": "5\n",
+      "expected": "10\n"
+    },
+    {
+      "input": "0\n",
+      "expected": "0\n"
+    }
+  ],
+
+  "hidden_tests": [
+    {
+      "input": "-3\n",
+      "expected": "-6\n"
+    },
+    {
+      "input": "100\n",
+      "expected": "200\n"
+    }
+  ]
+}

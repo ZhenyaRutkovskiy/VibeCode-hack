@@ -1,29 +1,32 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const endInterviewBtn = document.getElementById('end-interview');
-    const chatToggle = document.getElementById('chat-toggle');
-    const chatContent = document.getElementById('chat-content');
-    
-    if (endInterviewBtn) {
-        endInterviewBtn.addEventListener('click', function() {
-            showEndInterviewModal();
-        });
-    }
+document.addEventListener("DOMContentLoaded", function () {
+  const endInterviewBtn = document.getElementById("end-interview");
+  const chatToggle = document.getElementById("chat-toggle");
+  const chatContent = document.getElementById("chat-content");
+  const themeToggle = document.getElementById("theme-toggle");
 
-    if (chatToggle && chatContent) {
-        chatToggle.addEventListener('click', function() {
-            chatContent.classList.toggle('collapsed');
-            const icon = chatToggle.querySelector('i');
-            if (chatContent.classList.contains('collapsed')) {
-                icon.className = 'fas fa-chevron-up';
-            } else {
-                icon.className = 'fas fa-chevron-down';
-            }
-        });
-    }
+  if (endInterviewBtn) {
+    endInterviewBtn.addEventListener("click", function () {
+      showEndInterviewModal();
+    });
+  }
 
-    function showEndInterviewModal() {
-        const modal = document.createElement('div');
-        modal.style.cssText = `
+  if (chatToggle && chatContent) {
+    chatToggle.addEventListener("click", function () {
+      chatContent.classList.toggle("collapsed");
+      const icon = chatToggle.querySelector("i");
+      if (chatContent.classList.contains("collapsed")) {
+        icon.className = "fas fa-chevron-up";
+      } else {
+        icon.className = "fas fa-chevron-down";
+      }
+    });
+  }
+
+  // Theme toggle functionality is now handled in api.js automatically
+
+  function showEndInterviewModal() {
+    const modal = document.createElement("div");
+    modal.style.cssText = `
             position: fixed;
             top: 0;
             left: 0;
@@ -37,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
             backdrop-filter: blur(5px);
         `;
 
-        modal.innerHTML = `
+    modal.innerHTML = `
             <div style="
                 background: white;
                 padding: 2.5rem;
@@ -58,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     Вы уверены, что хотите завершить собеседование?<br>
                     Будет сгенерирован финальный отчет с анализом ваших результатов.
                 </p>
-                
+
                 <div style="
                     background: var(--secondary);
                     padding: 1.5rem;
@@ -71,24 +74,24 @@ document.addEventListener('DOMContentLoaded', function() {
                     </h4>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.9rem;">
                         <div>
-                            <strong>Прогресс:</strong> 
-                            <span id="modal-progress">${document.getElementById('progress-text')?.textContent || '0%'}</span>
+                            <strong>Прогресс:</strong>
+                            <span id="modal-progress">${document.getElementById("progress-text")?.textContent || "0%"}</span>
                         </div>
                         <div>
-                            <strong>Тесты:</strong> 
+                            <strong>Тесты:</strong>
                             <span id="modal-tests">${calculateTestStats()}</span>
                         </div>
                         <div>
-                            <strong>Время:</strong> 
+                            <strong>Время:</strong>
                             <span>~${Math.floor(Math.random() * 15) + 10} мин</span>
                         </div>
                         <div>
-                            <strong>Язык:</strong> 
-                            <span>${document.getElementById('language-selector')?.value || 'python'}</span>
+                            <strong>Язык:</strong>
+                            <span>${document.getElementById("language-selector")?.value || "python"}</span>
                         </div>
                     </div>
                 </div>
-                
+
                 <div style="display: flex; gap: 1rem; justify-content: center;">
                     <button id="confirm-end" class="btn" style="background: linear-gradient(135deg, #FF6B9D, #FF8E53);">
                         <i class="fas fa-flag-checkered"></i> Да, завершить
@@ -100,71 +103,80 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         `;
 
-        document.body.appendChild(modal);
+    document.body.appendChild(modal);
 
-        document.getElementById('confirm-end').addEventListener('click', function() {
-            endInterview();
-            document.body.removeChild(modal);
-        });
+    document
+      .getElementById("confirm-end")
+      .addEventListener("click", function () {
+        endInterview();
+        document.body.removeChild(modal);
+      });
 
-        document.getElementById('cancel-end').addEventListener('click', function() {
-            document.body.removeChild(modal);
-        });
+    document
+      .getElementById("cancel-end")
+      .addEventListener("click", function () {
+        document.body.removeChild(modal);
+      });
 
-        modal.addEventListener('click', function(e) {
-            if (e.target === modal) {
-                document.body.removeChild(modal);
-            }
-        });
-    }
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) {
+        document.body.removeChild(modal);
+      }
+    });
+  }
 
-    function calculateTestStats() {
-        const testResults = document.getElementById('test-results');
-        if (!testResults) return '0/0';
-        
-        const passed = testResults.querySelectorAll('.test-passed').length;
-        const total = testResults.querySelectorAll('.test-result').length;
-        
-        const hasRealTests = total > 0 && !testResults.textContent.includes('Запустите тесты');
-        
-        return hasRealTests ? `${passed}/${total}` : 'не запущены';
-    }
+  function calculateTestStats() {
+    const testResults = document.getElementById("test-results");
+    if (!testResults) return "0/0";
 
-    function endInterview() {
-        const originalText = endInterviewBtn.innerHTML;
-        endInterviewBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Генерация отчета...';
-        endInterviewBtn.disabled = true;
+    const passed = testResults.querySelectorAll(".test-passed").length;
+    const total = testResults.querySelectorAll(".test-result").length;
 
-        const interviewData = {
-            progress: document.getElementById('progress-text')?.textContent || '0%',
-            testStats: calculateTestStats(),
-            language: document.getElementById('language-selector')?.value || 'python',
-            code: window.editor ? window.editor.getValue() : '',
-            feedback: document.getElementById('interviewer-output')?.innerText || '',
-            timestamp: new Date().toLocaleString('ru-RU'),
-            testResults: document.getElementById('test-results')?.innerHTML || ''
-        };
+    const hasRealTests =
+      total > 0 && !testResults.textContent.includes("Запустите тесты");
 
-        sessionStorage.setItem('vibejam_interview_data', JSON.stringify(interviewData));
+    return hasRealTests ? `${passed}/${total}` : "не запущены";
+  }
 
-        setTimeout(() => {
-            window.location.href = 'report.html';
-        }, 1500);
-    }
+  function endInterview() {
+    const originalText = endInterviewBtn.innerHTML;
+    endInterviewBtn.innerHTML =
+      '<i class="fas fa-spinner fa-spin"></i> Генерация отчета...';
+    endInterviewBtn.disabled = true;
+
+    const interviewData = {
+      progress: document.getElementById("progress-text")?.textContent || "0%",
+      testStats: calculateTestStats(),
+      language: document.getElementById("language-selector")?.value || "python",
+      code: window.editor ? window.editor.getValue() : "",
+      feedback: document.getElementById("interviewer-output")?.innerText || "",
+      timestamp: new Date().toLocaleString("ru-RU"),
+      testResults: document.getElementById("test-results")?.innerHTML || "",
+    };
+
+    sessionStorage.setItem(
+      "vibejam_interview_data",
+      JSON.stringify(interviewData),
+    );
 
     setTimeout(() => {
-        showNotification('Собеседование началось! Удачи! 🚀', 'success');
-    }, 1000);
+      window.location.href = "report.html";
+    }, 1500);
+  }
+
+  setTimeout(() => {
+    showNotification("Собеседование началось! Удачи! 🚀", "success");
+  }, 1000);
 });
 
 function showNotification(message, type) {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
+  const notification = document.createElement("div");
+  notification.style.cssText = `
         position: fixed;
         top: 20px;
         right: 20px;
         padding: 15px 20px;
-        background: ${type === 'success' ? 'var(--success)' : 'var(--danger)'};
+        background: ${type === "success" ? "var(--success)" : "var(--danger)"};
         color: white;
         border-radius: 12px;
         box-shadow: var(--shadow);
@@ -173,16 +185,16 @@ function showNotification(message, type) {
         font-weight: 600;
         max-width: 300px;
     `;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
+  notification.textContent = message;
+
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.style.animation = "slideIn 0.3s ease reverse";
     setTimeout(() => {
-        notification.style.animation = 'slideIn 0.3s ease reverse';
-        setTimeout(() => {
-            if (notification.parentNode) {
-                notification.parentNode.removeChild(notification);
-            }
-        }, 300);
-    }, 3000);
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+    }, 300);
+  }, 3000);
 }

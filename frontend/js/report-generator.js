@@ -1,28 +1,32 @@
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('report-date').textContent = new Date().toLocaleDateString('ru-RU', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("report-date").textContent =
+    new Date().toLocaleDateString("ru-RU", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
 
-    generateReport();
+  generateReport();
 });
 
 function generateReport() {
-    const interviewData = JSON.parse(sessionStorage.getItem('vibejam_interview_data') || '{}');
-    
-    if (!interviewData.progress) {
-        interviewData.progress = '76%';
-        interviewData.testStats = '3/4';
-        interviewData.language = 'Python';
-        interviewData.timestamp = new Date().toLocaleString('ru-RU');
-        interviewData.feedback = 'Кандидат демонстрирует уверенное владение базовыми концепциями программирования. Отличные коммуникативные навыки позволяют эффективно обсуждать технические решения.';
-    }
+  const interviewData = JSON.parse(
+    sessionStorage.getItem("vibejam_interview_data") || "{}",
+  );
 
-    const progress = parseInt(interviewData.progress) || 76;
-    const metrics = generateMetrics(progress);
+  if (!interviewData.progress) {
+    interviewData.progress = "76%";
+    interviewData.testStats = "3/4";
+    interviewData.language = "Python";
+    interviewData.timestamp = new Date().toLocaleString("ru-RU");
+    interviewData.feedback =
+      "Кандидат демонстрирует уверенное владение базовыми концепциями программирования. Отличные коммуникативные навыки позволяют эффективно обсуждать технические решения.";
+  }
 
-    const reportContent = `
+  const progress = parseInt(interviewData.progress) || 76;
+  const metrics = generateMetrics(progress);
+
+  const reportContent = `
         <div style="text-align: center; margin-bottom: 3rem;">
             <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
             <h1 style="color: var(--primary); margin-bottom: 1rem;">Собеседование завершено!</h1>
@@ -71,9 +75,9 @@ function generateReport() {
                     <i class="fas fa-tasks"></i> Рекомендации
                 </h3>
                 <div style="line-height: 1.6;">
-                    <div>• ${getRecommendation(metrics.codeQuality, 'качеству кода')}</div>
-                    <div>• ${getRecommendation(metrics.algorithm, 'алгоритмам')}</div>
-                    <div>• ${getRecommendation(metrics.communication, 'коммуникации')}</div>
+                    <div>• ${getRecommendation(metrics.codeQuality, "качеству кода")}</div>
+                    <div>• ${getRecommendation(metrics.algorithm, "алгоритмам")}</div>
+                    <div>• ${getRecommendation(metrics.communication, "коммуникации")}</div>
                 </div>
             </div>
         </div>
@@ -101,10 +105,10 @@ function generateReport() {
         <div class="feedback-section" style="border-left-color: var(--primary);">
             <h3><i class="fas fa-robot"></i> Заключение AI-интервьюера</h3>
             <p style="margin: 1rem 0; line-height: 1.8; font-size: 1.1rem;">
-                ${interviewData.feedback || 'Кандидат демонстрирует уверенное владение базовыми концепциями программирования. Рекомендуется уделить внимание оптимизации алгоритмов и работе с edge cases. Отличные коммуникативные навыки позволяют эффективно обсуждать технические решения. Общий уровень соответствует Middle Developer.'}
+                ${interviewData.feedback || "Кандидат демонстрирует уверенное владение базовыми концепциями программирования. Рекомендуется уделить внимание оптимизации алгоритмов и работе с edge cases. Отличные коммуникативные навыки позволяют эффективно обсуждать технические решения. Общий уровень соответствует Middle Developer."}
             </p>
             <div style="margin-top: 1.5rem; padding: 1rem; background: var(--secondary); border-radius: var(--radius);">
-                <strong>Оценка уровня:</strong> 
+                <strong>Оценка уровня:</strong>
                 <span style="color: var(--primary); font-weight: bold; font-size: 1.1rem;">
                     ${getLevel(progress)}
                 </span>
@@ -126,53 +130,55 @@ function generateReport() {
         </div>
     `;
 
-    document.getElementById('report-content').innerHTML = reportContent;
+  document.getElementById("report-content").innerHTML = reportContent;
 
-    document.getElementById('download-full-pdf')?.addEventListener('click', downloadFullReport);
+  document
+    .getElementById("download-full-pdf")
+    ?.addEventListener("click", downloadFullReport);
 }
 
 function generateMetrics(progress) {
-    const base = progress / 100;
-    return {
-        codeQuality: Math.min(100, Math.floor((0.7 + base * 0.3) * 100)),
-        speed: Math.min(100, Math.floor((0.6 + base * 0.4) * 100)),
-        communication: Math.min(100, Math.floor((0.8 + base * 0.2) * 100)),
-        algorithm: Math.min(100, Math.floor((0.5 + base * 0.5) * 100))
-    };
+  const base = progress / 100;
+  return {
+    codeQuality: Math.min(100, Math.floor((0.7 + base * 0.3) * 100)),
+    speed: Math.min(100, Math.floor((0.6 + base * 0.4) * 100)),
+    communication: Math.min(100, Math.floor((0.8 + base * 0.2) * 100)),
+    algorithm: Math.min(100, Math.floor((0.5 + base * 0.5) * 100)),
+  };
 }
 
 function getLanguageName(lang) {
-    const languages = {
-        'python': 'Python',
-        'java': 'Java', 
-        'cpp': 'C++',
-        'c': 'C'
-    };
-    return languages[lang] || lang;
+  const languages = {
+    python: "Python",
+    java: "Java",
+    cpp: "C++",
+    c: "C",
+  };
+  return languages[lang] || lang;
 }
 
 function getRecommendation(score, area) {
-    if (score >= 80) return `Продолжайте в том же духе в области ${area}`;
-    if (score >= 60) return `Хорошие результаты в ${area}, есть куда расти`;
-    return `Рекомендуется уделить больше внимания ${area}`;
+  if (score >= 80) return `Продолжайте в том же духе в области ${area}`;
+  if (score >= 60) return `Хорошие результаты в ${area}, есть куда расти`;
+  return `Рекомендуется уделить больше внимания ${area}`;
 }
 
 function getLevel(progress) {
-    if (progress >= 90) return 'Senior Developer';
-    if (progress >= 70) return 'Middle Developer';
-    if (progress >= 50) return 'Junior+ Developer';
-    return 'Junior Developer';
+  if (progress >= 90) return "Senior Developer";
+  if (progress >= 70) return "Middle Developer";
+  if (progress >= 50) return "Junior+ Developer";
+  return "Junior Developer";
 }
 
 function downloadFullReport() {
-    const element = document.getElementById('report-content');
-    const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `vibejam-final-report-${new Date().toISOString().split('T')[0]}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+  const element = document.getElementById("report-content");
+  const opt = {
+    margin: [10, 10, 10, 10],
+    filename: `vibejam-final-report-${new Date().toISOString().split("T")[0]}.pdf`,
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+  };
 
-    html2pdf().set(opt).from(element).save();
+  html2pdf().set(opt).from(element).save();
 }

@@ -18,7 +18,12 @@ def load_json_from_file(file_path):
 
 def get_path(id: int):
     # req to BD...
-    path = 'task-bank/algo/problem0-sum/'
+    task_paths = {
+        0: 'task-bank/algo/problem0-sum/',
+        1: 'task-bank/algo/problem1-double/',
+        2: 'task-bank/algo/problem2-max/'
+    }
+    path = task_paths.get(id, 'task-bank/algo/problem0-sum/')
     return path
 
 

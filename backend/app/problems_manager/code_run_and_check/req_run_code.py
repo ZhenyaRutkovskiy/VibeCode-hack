@@ -27,6 +27,7 @@ class RunCodeRequest(BaseModel):
     task_id: str
     code: str
     language: str
+    current_state: dict = None
 
 
 @router.post("/run_code")
@@ -146,12 +147,25 @@ async def run_code(req: RunCodeRequest):
                 else:
                     interviewer_comment = f"Пройдено {total_passed}/{total_tests}"
 
+                # Формируем умный ответ на основе состояния
+                if req.current_state:
+                    task_info = req.current_state.get("task_info", {})
+                    test_results = req.current_state.get("test_results", {})
+                    
+                    ai_reply = f"Проанализировал ваше решение задачи '{task_info.get('title', 'Без названия')}'. "
+                    ai_reply += f"Прогресс: {test_results.get('progress', '0%')}. "
+                    ai_reply += f"Код: {code[:50]}... Совет: проверьте логику и граничные случаи."
+                else:
+                    ai_reply = f"Эхо: {code[:50]}... Совет: опишите свой подход кратко и проверьте граничные случаи."
+                
                 result = {
                     "results": all_tests,
                     "total_passed": total_passed,
                     "total_tests": total_tests,
                     "interviewer_comment": interviewer_comment,
                     "language": language,
+                    "ai_reply": ai_reply,
+                    "meta_info": "pipiska"
                 }
 
             except Exception as e:
