@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VibeJam — Final Report</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-file-alt"></i> Финальный отчет собеседования</h1>
+            <div>
+                <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+                <a href="interview.html" class="btn">
+                    <i class="fas fa-redo"></i> Новое интервью
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="report">
+                <div id="report-content">
+                    <div style="text-align: center; padding: 3rem;">
+                        <div class="fas fa-spinner fa-spin" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></div>
+                        <p>Загрузка отчета...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>VibeJam AI Report • Сгенерировано: <span id="report-date"></span></p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/report-generator.js"></script>
+</body>
+</html>

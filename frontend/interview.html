@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VibeJam — Interview Session</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/material-darker.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-comments"></i> VibeJam Interview</h1>
+            <div>
+                <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <span class="status-indicator status-working">
+                    <i class="fas fa-sync-alt fa-spin"></i> Интервью активно
+                </span>
+                <button id="end-interview" class="btn" style="background: linear-gradient(135deg, #FF6B9D, #FF8E53);">
+                    <i class="fas fa-flag-checkered"></i> Завершить собеседование
+                </button>
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+            </div>
+        </header>
+
+        <div class="main-container">
+<div class="editor-section">
+                <div class="editor-header">
+                    <h2><i class="fas fa-code"></i> Редактор кода</h2>
+                    <select id="language-selector">
+                        <option value="python">🐍 Python</option>
+                        <option value="java">☕ Java</option>
+                        <option value="cpp">⚡ C++</option>
+                        <option value="c">🔧 C</option>
+                    </select>
+                </div>
+                
+                <!-- Отображение условий задачи -->
+                <div id="task-display" class="task-display">
+<div class="task-display-header">
+                    <h3><i class="fas fa-tasks"></i> Условие задачи</h3>
+                    <div class="task-meta">
+                        <span class="task-limits">
+                            <i class="fas fa-clock"></i> <span id="task-time-limit">1</span> сек
+                            <i class="fas fa-memory"></i> <span id="task-memory-limit">64</span> МБ
+                        </span>
+                        <button id="next-task-btn" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                            <i class="fas fa-arrow-right"></i> Следующая задача
+                        </button>
+                    </div>
+                </div>
+                    <div class="task-content">
+                        <div class="task-title">
+                            <h4 id="task-title">Загрузка...</h4>
+                        </div>
+                        <div class="task-description">
+                            <p id="task-description">Загрузка условия задачи...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <textarea id="code-editor">
+a, b = map(int, input().split())
+print(a + b)</textarea>
+                
+                <div class="tests">
+                    <h3><i class="fas fa-vial"></i> Тестирование</h3>
+                    
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <label>Прогресс решения:</label>
+                            <span id="progress-text" style="font-weight: bold; color: var(--primary);">0%</span>
+                        </div>
+                        <progress id="progress" max="100" value="0"></progress>
+                    </div>
+                    
+                    <h4>Видимые тесты:</h4>
+                    <pre id="visible-tests">Тест 1: input: 2 → expected: 4
+Тест 2: input: 5 → expected: 10
+Тест 3: input: 0 → expected: 0
+Тест 4: input: -3 → expected: -6</pre>
+                    
+                    <button id="run-tests" class="btn" style="width: 100%;">
+                        <i class="fas fa-play-circle"></i> Запустить тесты
+                    </button>
+                    
+                    <div id="test-results">
+                        <div class="test-result">Запустите тесты чтобы проверить решение</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="chat-header">
+                    <h2><i class="fas fa-robot"></i> AI Интервьюер</h2>
+                    <button class="chat-toggle" id="chat-toggle">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+                
+                <div class="chat-content" id="chat-content">
+<div id="chat-log" class="chat-log">
+                        <!-- Сообщения будут добавляться динамически -->
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <textarea id="chat-input" placeholder="Напишите сообщение интервьюеру..." rows="3"></textarea>
+                        <button id="send-chat" class="btn" style="padding: 14px 20px;">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="report">
+            <h2><i class="fas fa-chart-line"></i> Обратная связь</h2>
+            <div id="interviewer-output" style="padding: 1.5rem; background: var(--secondary); border-radius: var(--radius); min-height: 100px; border: 1px solid var(--border);">
+                <div style="text-align: center; color: var(--text-light);">
+                    <i class="fas fa-robot fa-2x mb-1"></i><br>
+                    Здесь появится обратная связь по вашему решению...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/material-darker.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/task-display.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/interview-manager.js"></script>
+</body>
+</html>

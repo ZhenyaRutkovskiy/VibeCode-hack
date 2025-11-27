@@ -1,30 +1,31 @@
 import json
 import os
-import sys
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List
-# Добавляем корневую директорию проекта в Python path
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, project_root)
-
-
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from database import engine, get_db
-from problems_manager.code_run_and_check.req_run_code import router as run_router
-from problems_manager.get_task_manager.req_get_task import router as task_router
-from schemas import ChatRequest, RunCodeRequest
+from .database import engine, get_db
+from .problems_manager.code_run_and_check.req_run_code import router as run_router
+from .problems_manager.get_task_manager.req_get_task import router as task_router
+from .schemas import ChatRequest, RunCodeRequest
+
+from sqlalchemy.orm import Session
+
+from .database import engine, get_db
+from . import models
+from .seed_data import seed_database
+from .admin_api import router as admin_router
+
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:3000", "http://127.0.0.1:3000"],
-
+    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -32,8 +33,16 @@ app.add_middleware(
 
 # Pydantic-модель `ChatRequest` и TASKS вынесены в `app.schemas`
 # Подключаем роутеры, перенесённые в отдельные модули
-app.include_router(run_router)
-app.include_router(task_router)
+# app.include_router(run_router)
+# app.include_router(task_router)
+
+app.include_router(admin_router, prefix="/api/admin")
+
+@app.on_event("startup")
+async def startup_event():
+    """Инициализация при запуске"""
+    models.Base.metadata.create_all(bind=engine)
+    seed_database()
 
 # Filesystem storage (backend/data/tasks.json and backend/data/results.json)
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -294,6 +303,13 @@ async def chat(req: ChatRequest):
 #     }
 #     return result
 
+
+@app.get("/api/task/{task_id}")
+async def get_task(task_id: str):
+    task = TASKS.get(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
 
 ensure_data_dir()
 load_tasks_from_file()

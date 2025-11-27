@@ -1,0 +1,40 @@
+{
+  "id": "2",
+  "title": "Максимум из трех чисел",
+  "description": "Даны три целых числа A, B и C. Выведите максимальное из них.",
+  "time_limit_seconds": 1,
+  "memory_limit_mb": 64,
+  "checker_type": "custom",
+  "languages": ["python", "cpp", "javascript", "go"],
+  "stack": ["python", "cpp", "javascript", "go"],
+
+  "visible_tests": [
+    {
+      "input": "1 2 3\n",
+      "expected": "3\n"
+    },
+    {
+      "input": "10 5 8\n",
+      "expected": "10\n"
+    }
+  ],
+
+  "hidden_tests": [
+    {
+      "input": "-1 -5 -3\n",
+      "expected": "-1\n"
+    },
+    {
+      "input": "0 0 0\n",
+      "expected": "0\n"
+    },
+    {
+      "input": "1 2 3 4 5\n",
+      "expected": "3\n"
+    },
+    {
+      "input": "100 200 50 75 25\n",
+      "expected": "200\n"
+    }
+  ]
+}

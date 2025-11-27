@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin — VibeJam</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+                <h1><i class="fas fa-cog"></i> Панель администратора</h1>
+                <a href="index.html" class="btn btn-secondary"><i class="fas fa-home"></i> На главную</a>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button id="theme-toggle" class="btn btn-secondary" title="Переключить тему" style="margin-right:8px;">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <input id="admin-username-input" type="text" placeholder="Имя пользователя" style="padding:10px; border-radius:10px; border:1px solid var(--border); width:140px;" />
+                <input id="admin-password-input" type="password" placeholder="Пароль" style="padding:10px; border-radius:10px; border:1px solid var(--border);" />
+                <button id="admin-login" class="btn btn-secondary"><i class="fas fa-sign-in-alt"></i> Войти</button>
+                <button id="admin-check-token" class="btn btn-secondary"><i class="fas fa-check"></i> Проверить сессию</button>
+                <button id="admin-logout" class="btn" style="display:none;"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+                <div id="admin-status" class="status-indicator status-offline" style="display:none;">Не авторизован</div>
+            </div>
+            <div style="margin-top:6px; font-size:13px; color:var(--text-light);">
+                <strong>Dev credentials:</strong> username: <code>admin</code> / password: <code>adminpass</code> (for local testing)
+            </div>
+        </header>
+
+        <main id="admin-main" style="display:none;">
+            <section class="main-container" style="grid-template-columns: 1fr 1fr;">
+                <div class="editor-section">
+                    <h2>Загрузка банка задач</h2>
+                                        <p class="mb-1">Загрузите JSON: один объект задачи или массив задач в формате ниже (пример в <a href="examples/tasks-example.json" target="_blank">tasks-example.json</a>):</p>
+                                        <pre style="background:var(--secondary); padding:8px; border-radius:8px; font-size:13px;">{
+    "title": "Сумма двух чисел",
+    "description": "Даны два целых числа A и B. Выведите их сумму.",
+    "time_limit_seconds": 1,
+    "memory_limit_mb": 64,
+    "checker_type": "custom",
+    "stack": ["python","cpp","javascript","go"],
+
+    "visible_tests": [{ "input": "1 2\n", "expected": "3\n" }],
+    "hidden_tests": [{ "input": "100 100\n", "expected": "200\n" }]
+}</pre>
+                    <input id="tasks-file" type="file" accept="application/json" />
+                    <div style="margin-top:8px; font-size:13px; color:var(--text-light);">Пример формата: <a href="examples/tasks-example.json" target="_blank">tasks-example.json</a></div>
+                    <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+                        <button id="upload-btn" class="btn"><i class="fas fa-upload"></i> Загрузить</button>
+                        <button id="preview-btn" class="btn btn-secondary"><i class="fas fa-eye"></i> Предпросмотр</button>
+                        <button id="get-server-tasks" class="btn btn-secondary"><i class="fas fa-download"></i> Получить задачи с сервера</button>
+                        <button id="clear-btn" class="btn btn-secondary"><i class="fas fa-trash-alt"></i> Очистить</button>
+                    </div>
+
+                    <div id="tasks-preview" class="tests mt-2" style="display:none;"></div>
+                    <div id="tasks-table" class="tests mt-2" style="display:none; overflow:auto; max-height:300px;"></div>
+
+                    <hr style="margin:1.5rem 0;" />
+
+                    <h2>Параметры интервью</h2>
+                    <label>Количество задач</label>
+                    <input id="param-count" type="number" min="1" value="3" style="width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid var(--border);" />
+                    <label style="margin-top:0.75rem; display:block;">Время на задачу (мин)</label>
+                    <input id="param-time" type="number" min="1" value="20" style="width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid var(--border);" />
+                    <label style="margin-top:0.75rem; display:block;">Уровень сложности</label>
+                    <select id="param-level" style="width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid var(--border);">
+                        <option value="easy">easy</option>
+                        <option value="medium" selected>medium</option>
+                        <option value="hard">hard</option>
+                    </select>
+                    <div style="margin-top:12px; display:flex; gap:0.5rem;">
+                        <button id="save-params" class="btn"><i class="fas fa-save"></i> Сохранить</button>
+                        <button id="load-params" class="btn btn-secondary"><i class="fas fa-download"></i> Загрузить</button>
+                    </div>
+                </div>
+
+                <div class="chat-section">
+                    <h2>Результаты интервью</h2>
+                    <p class="mb-1">Просмотр результатов в унифицированном формате. Выберите источник (локальный mock или backend).</p>
+                    <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:0.5rem; align-items:center;">
+                        <div style="display:flex; gap:8px;">
+                            <select id="results-source" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border);">
+                                <option value="mock">mock (frontend)</option>
+                                <option value="backend">backend API</option>
+                            </select>
+                            <button id="fetch-results" class="btn"><i class="fas fa-sync"></i> Обновить</button>
+                        </div>
+                        <div style="text-align:right; font-size:13px; color:var(--text-light);">Фильтры и табличный просмотр ниже</div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom:8px;">
+                        <input id="filter-candidate" placeholder="Кандидат (contains)" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
+                        <input id="filter-task" placeholder="Задача (id или title)" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
+                        <div style="display:flex; gap:8px;">
+                            <input id="filter-date-from" type="date" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
+                            <input id="filter-date-to" type="date" style="padding:8px; border-radius:8px; border:1px solid var(--border);" />
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <button id="filter-apply" class="btn btn-secondary">Применить фильтр</button>
+                        <button id="filter-clear" class="btn">Сбросить</button>
+                    </div>
+
+                    <div id="results-table" style="max-height:520px; overflow:auto; background:white; border-radius:12px; padding:12px; border:1px solid var(--border);"></div>
+
+                    <div id="results-table-pager" style="margin-top:8px; font-size:13px; color:var(--text-light); display:flex; gap:8px; align-items:center; justify-content:space-between;">
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <button id="page-first" class="btn btn-secondary"><<</button>
+                            <button id="page-prev" class="btn btn-secondary"><</button>
+                            <button id="page-next" class="btn btn-secondary">></button>
+                            <button id="page-last" class="btn btn-secondary">>></button>
+                        </div>
+                        <div id="results-pager-text"> </div>
+                    </div>
+
+                    <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+                        <button id="export-json" class="btn"><i class="fas fa-file-export"></i> Экспорт JSON</button>
+                        <button id="export-pdf" class="btn btn-secondary"><i class="fas fa-file-pdf"></i> Экспорт PDF</button>
+                        <button id="export-csv" class="btn btn-secondary"><i class="fas fa-file-csv"></i> Экспорт CSV</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Админ-панель VibeJam — управление задачами и отчетами</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/pdf-export.js"></script>
+</body>
+</html>

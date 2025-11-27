@@ -1,0 +1,181 @@
+[1mdiff --git a/backend/app/schemas.py b/backend/app/schemas.py[m
+[1mindex 4e9b2a3..96b2b41 100644[m
+[1m--- a/backend/app/schemas.py[m
+[1m+++ b/backend/app/schemas.py[m
+[36m@@ -1,88 +1,88 @@[m
+[31m-from pydantic import BaseModel[m
+[31m-[m
+[31m-[m
+[31m-class ChatRequest(BaseModel):[m
+[31m-    session_id: str[m
+[31m-    message: str[m
+[31m-    current_state: dict = None[m
+[31m-[m
+[31m-[m
+[31m-class RunCodeRequest(BaseModel):[m
+[31m-    session_id: str[m
+[31m-    task_id: str[m
+[31m-    code: str[m
+[31m-    language: str[m
+[31m-[m
+[31m-[m
+[31m-[m
+[31m-# Mock-хранилище задач (shared)[m
+[31m-TASKS = {[m
+[31m-    "task-1": {[m
+[31m-        "id": "task-1",[m
+[31m-        "title": "Удвоить число",[m
+[31m-        "description": "Реализуйте функцию solution(x), возвращающую x * 2",[m
+[31m-        "visible_tests": [[m
+[31m-            {"id": "t1", "input": "2", "expected": "4"},[m
+[31m-            {"id": "t2", "input": "5", "expected": "10"},[m
+[31m-        ],[m
+[31m-        "hidden_tests": [[m
+[31m-            {"id": "h1", "input": "100", "expected": "200"},[m
+[31m-        ],[m
+[31m-    },[m
+[31m-    "0": {[m
+[31m-        "id": "0",[m
+[31m-        "title": "Сумма двух чисел",[m
+[31m-        "description": "Даны два целых числа A и B. Выведите их сумму.",[m
+[31m-        "time_limit_seconds": 1,[m
+[31m-        "memory_limit_mb": 64,[m
+[31m-        "checker_type": "custom",[m
+[31m-        "languages": ["python", "cpp", "javascript", "go"],[m
+[31m-        "stack": ["python", "cpp", "javascript", "go"],[m
+[31m-        "visible_tests": [[m
+[31m-            {"id": "t1", "input": "1 2\n", "expected": "3\n"},[m
+[31m-            {"id": "t2", "input": "-5 10\n", "expected": "1\n"}[m
+[31m-        ],[m
+[31m-        "hidden_tests": [[m
+[31m-            {"id": "h1", "input": "1000000 1000000\n", "expected": "2000000\n"},[m
+[31m-            {"id": "h2", "input": "-100 30\n", "expected": "-70\n"}[m
+[31m-        ][m
+[31m-    },[m
+[31m-    "1": {[m
+[31m-        "id": "1",[m
+[31m-        "title": "Удвоить число",[m
+[31m-        "description": "Реализуйте функцию solution(x), возвращающую x * 2.",[m
+[31m-        "time_limit_seconds": 1,[m
+[31m-        "memory_limit_mb": 64,[m
+[31m-        "checker_type": "custom",[m
+[31m-        "languages": ["python", "cpp", "javascript", "go"],[m
+[31m-        "stack": ["python", "cpp", "javascript", "go"],[m
+[31m-        "visible_tests": [[m
+[31m-            {"id": "t1", "input": "5\n", "expected": "10\n"},[m
+[31m-            {"id": "t2", "input": "0\n", "expected": "0\n"}[m
+[31m-        ],[m
+[31m-        "hidden_tests": [[m
+[31m-            {"id": "h1", "input": "-3\n", "expected": "-6\n"},[m
+[31m-            {"id": "h2", "input": "100\n", "expected": "200\n"}[m
+[31m-        ][m
+[31m-    },[m
+[31m-    "2": {[m
+[31m-        "id": "2",[m
+[31m-        "title": "Максимум из трех чисел",[m
+[31m-        "description": "Даны три целых числа A, B и C. Выведите максимальное из них.",[m
+[31m-        "time_limit_seconds": 1,[m
+[31m-        "memory_limit_mb": 64,[m
+[31m-        "checker_type": "custom",[m
+[31m-        "languages": ["python", "cpp", "javascript", "go"],[m
+[31m-        "stack": ["python", "cpp", "javascript", "go"],[m
+[31m-        "visible_tests": [[m
+[31m-            {"id": "t1", "input": "1 2 3\n", "expected": "3\n"},[m
+[31m-            {"id": "t2", "input": "10 5 8\n", "expected": "10\n"}[m
+[31m-        ],[m
+[31m-        "hidden_tests": [[m
+[31m-            {"id": "h1", "input": "-1 -5 -3\n", "expected": "-1\n"},[m
+[31m-            {"id": "h2", "input": "0 0 0\n", "expected": "0\n"},[m
+[31m-            {"id": "h3", "input": "1 2 3 4 5\n", "expected": "3\n"},[m
+[31m-            {"id": "h4", "input": "100 200 50 75 25\n", "expected": "200\n"}[m
+[31m-        ][m
+[31m-    }[m
+[32m+[m[32mfrom pydantic import BaseModel[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mclass ChatRequest(BaseModel):[m[41m[m
+[32m+[m[32m    session_id: str[m[41m[m
+[32m+[m[32m    message: str[m[41m[m
+[32m+[m[32m    current_state: dict = None[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mclass RunCodeRequest(BaseModel):[m[41m[m
+[32m+[m[32m    session_id: str[m[41m[m
+[32m+[m[32m    task_id: str[m[41m[m
+[32m+[m[32m    code: str[m[41m[m
+[32m+[m[32m    language: str[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# Mock-хранилище задач (shared)[m[41m[m
+[32m+[m[32mTASKS = {[m[41m[m
+[32m+[m[32m    "task-1": {[m[41m[m
+[32m+[m[32m        "id": "task-1",[m[41m[m
+[32m+[m[32m        "title": "Удвоить число",[m[41m[m
+[32m+[m[32m        "description": "Реализуйте функцию solution(x), возвращающую x * 2",[m[41m[m
+[32m+[m[32m        "visible_tests": [[m[41m[m
+[32m+[m[32m            {"id": "t1", "input": "2", "expected": "4"},[m[41m[m
+[32m+[m[32m            {"id": "t2", "input": "5", "expected": "10"},[m[41m[m
+[32m+[m[32m        ],[m[41m[m
+[32m+[m[32m        "hidden_tests": [[m[41m[m
+[32m+[m[32m            {"id": "h1", "input": "100", "expected": "200"},[m[41m[m
+[32m+[m[32m        ],[m[41m[m
+[32m+[m[32m    },[m[41m[m
+[32m+[m[32m    "0": {[m[41m[m
+[32m+[m[32m        "id": "0",[m[41m[m
+[32m+[m[32m        "title": "Сумма двух чисел",[m[41m[m
+[32m+[m[32m        "description": "Даны два целых числа A и B. Выведите их сумму.",[m[41m[m
+[32m+[m[32m        "time_limit_seconds": 1,[m[41m[m
+[32m+[m[32m        "memory_limit_mb": 64,[m[41m[m
+[32m+[m[32m        "checker_type": "custom",[m[41m[m
+[32m+[m[32m        "languages": ["python", "cpp", "javascript", "go"],[m[41m[m
+[32m+[m[32m        "stack": ["python", "cpp", "javascript", "go"],[m[41m[m
+[32m+[m[32m        "visible_tests": [[m[41m[m
+[32m+[m[32m            {"id": "t1", "input": "1 2\n", "expected": "3\n"},[m[41m[m
+[32m+[m[32m            {"id": "t2", "input": "-5 10\n", "expected": "1\n"}[m[41m[m
+[32m+[m[32m        ],[m[41m[m
+[32m+[m[32m        "hidden_tests": [[m[41m[m
+[32m+[m[32m            {"id": "h1", "input": "1000000 1000000\n", "expected": "2000000\n"},[m[41m[m
+[32m+[m[32m            {"id": "h2", "input": "-100 30\n", "expected": "-70\n"}[m[41m[m
+[32m+[m[32m        ][m[41m[m
+[32m+[m[32m    },[m[41m[m
+[32m+[m[32m    "1": {[m[41m[m
+[32m+[m[32m        "id": "1",[m[41m[m
+[32m+[m[32m        "title": "Удвоить число",[m[41m[m
+[32m+[m[32m        "description": "Реализуйте функцию solution(x), возвращающую x * 2.",[m[41m[m
+[32m+[m[32m        "time_limit_seconds": 1,[m[41m[m
+[32m+[m[32m        "memory_limit_mb": 64,[m[41m[m
+[32m+[m[32m        "checker_type": "custom",[m[41m[m
+[32m+[m[32m        "languages": ["python", "cpp", "javascript", "go"],[m[41m[m
+[32m+[m[32m        "stack": ["python", "cpp", "javascript", "go"],[m[41m[m
+[32m+[m[32m        "visible_tests": [[m[41m[m
+[32m+[m[32m            {"id": "t1", "input": "5\n", "expected": "10\n"},[m[41m[m
+[32m+[m[32m            {"id": "t2", "input": "0\n", "expected": "0\n"}[m[41m[m
+[32m+[m[32m        ],[m[41m[m
+[32m+[m[32m        "hidden_tests": [[m[41m[m
+[32m+[m[32m            {"id": "h1", "input": "-3\n", "expected": "-6\n"},[m[41m[m
+[32m+[m[32m            {"id": "h2", "input": "100\n", "expected": "200\n"}[m[41m[m
+[32m+[m[32m        ][m[41m[m
+[32m+[m[32m    },[m[41m[m
+[32m+[m[32m    "2": {[m[41m[m
+[32m+[m[32m        "id": "2",[m[41m[m
+[32m+[m[32m        "title": "Максимум из трех чисел",[m[41m[m
+[32m+[m[32m        "description": "Даны три целых числа A, B и C. Выведите максимальное из них.",[m[41m[m
+[32m+[m[32m        "time_limit_seconds": 1,[m[41m[m
+[32m+[m[32m        "memory_limit_mb": 64,[m[41m[m
+[32m+[m[32m        "checker_type": "custom",[m[41m[m
+[32m+[m[32m        "languages": ["python", "cpp", "javascript", "go"],[m[41m[m
+[32m+[m[32m        "stack": ["python", "cpp", "javascript", "go"],[m[41m[m
+[32m+[m[32m        "visible_tests": [[m[41m[m
+[32m+[m[32m            {"id": "t1", "input": "1 2 3\n", "expected": "3\n"},[m[41m[m
+[32m+[m[32m            {"id": "t2", "input": "10 5 8\n", "expected": "10\n"}[m[41m[m
+[32m+[m[32m        ],[m[41m[m
+[32m+[m[32m        "hidden_tests": [[m[41m[m
+[32m+[m[32m            {"id": "h1", "input": "-1 -5 -3\n", "expected": "-1\n"},[m[41m[m
+[32m+[m[32m            {"id": "h2", "input": "0 0 0\n", "expected": "0\n"},[m[41m[m
+[32m+[m[32m            {"id": "h3", "input": "1 2 3 4 5\n", "expected": "3\n"},[m[41m[m
+[32m+[m[32m            {"id": "h4", "input": "100 200 50 75 25\n", "expected": "200\n"}[m[41m[m
+[32m+[m[32m        ][m[41m[m
+[32m+[m[32m    }[m[41m[m
+ }[m
+\ No newline at end of file[m
