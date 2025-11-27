@@ -12,4 +12,4 @@ class State(TypedDict):
     conversation_count: int
     current_task: str
     task_results: List[TaskResult]
-    metrics: Dict[str, int]
+    metrics: Dict[str, int ]

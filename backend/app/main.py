@@ -1,34 +1,31 @@
 import json
 import os
+import sys
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List
+
+# Добавляем корневую директорию проекта в Python path
+project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, project_root)
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from . import models
-from .admin_api import router as admin_router
-from .database import engine, get_db
-from .problems_manager.code_run_and_check.req_run_code import router as run_router
-from .problems_manager.get_task_manager.req_get_task import router as task_router
-from .schemas import ChatRequest
-from .seed_data import seed_database
+from database import engine, get_db
+from problems_manager.code_run_and_check.req_run_code import call_manager
+from problems_manager.code_run_and_check.req_run_code import router as run_router
+from problems_manager.get_task_manager.req_get_task import router as task_router
+from schemas import ChatRequest, RunCodeRequest
 
 app = FastAPI(title="VibeJam Mock API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:5000",
-        "http://127.0.0.1:5000",
-    ],
+    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:3000", "http://127.0.0.1:3000"],
+
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -39,24 +36,11 @@ app.add_middleware(
 app.include_router(run_router)
 app.include_router(task_router)
 
-app.include_router(admin_router, prefix="/api/admin")
-
-
-@app.on_event("startup")
-async def startup_event():
-    """Инициализация при запуске"""
-    models.Base.metadata.create_all(bind=engine)
-    seed_database()
-
-
 # Filesystem storage (backend/data/tasks.json and backend/data/results.json)
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BASE_DIR / "data"
 TASKS_FILE = DATA_DIR / "tasks.json"
 RESULTS_FILE = DATA_DIR / "results.json"
-
-# Глобальная переменная для хранения задач
-TASKS = {}
 
 
 def ensure_data_dir():
@@ -242,7 +226,7 @@ async def root():
 async def chat(req: ChatRequest):
     """AI чат - только один ответ без размышлений"""
     try:
-        from llm_client import call_llm, clean_response
+        from llm_client import clean_response
 
         # СУПЕР-СТРОГИЙ ПРОМПТ
         prompt = f"""
@@ -253,12 +237,12 @@ async def chat(req: ChatRequest):
 ОТВЕТ:
 """
 
-        ai_reply = clean_response(call_llm(prompt, max_tokens=30))
+        ai_reply = clean_response(call_manager.call_llm(prompt, max_tokens=30))
 
         import re
 
         # Берем только первое предложение
-        sentences = re.findall(r"[^.!?]+[.!?]", ai_reply)
+        sentences = re.findall(r'[^.!?]+[.!?]', ai_reply)
 
         if sentences:
             final_reply = sentences[0].strip()
@@ -266,7 +250,7 @@ async def chat(req: ChatRequest):
             final_reply = "В Python массивы реализуются через списки."
 
         # Удаляем любые размышления
-        final_reply = re.sub(r"^.*?(?=[А-ЯA-Z])", "", final_reply)
+        final_reply = re.sub(r'^.*?(?=[А-ЯA-Z])', '', final_reply)
 
         return {"reply": final_reply}
 
@@ -314,14 +298,6 @@ async def chat(req: ChatRequest):
 #     return result
 
 
-@app.get("/api/task/{task_id}")
-async def get_task(task_id: str):
-    task = TASKS.get(task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Task not found")
-    return task
-
-
 ensure_data_dir()
 load_tasks_from_file()
 
@@ -350,11 +326,7 @@ async def admin_login(payload: Dict):
 
     # Временная заглушка: всегда пропускаем admin/adminpass
     if username == "admin" and pwd == "adminpass":
-        return {
-            "status": "ok",
-            "token": "dummy-token",
-            "expires_at": "2099-12-31T23:59:59Z",
-        }
+        return {"status": "ok", "token": "dummy-token", "expires_at": "2099-12-31T23:59:59Z"}
 
     # Оригинальная проверка (можно оставить для других комбинаций)
     if not username or not pwd or username != ADMIN_USERNAME or pwd != ADMIN_PASSWORD:
@@ -399,9 +371,9 @@ async def admin_get_results(ok: bool = Depends(verify_admin)):
                     "task_id": tid,
                     "total_passed": 1,
                     "total_tests": (
-                        len(t.get("visible_tests", [])) + len(t.get("hidden_tests", []))
-                    )
-                    or 2,
+                                           len(t.get("visible_tests", [])) + len(t.get("hidden_tests", []))
+                                   )
+                                   or 2,
                     "interviewer_comment": "Mock result from admin endpoint",
                     "timestamp": "2025-01-01T00:00:00Z",
                 }
