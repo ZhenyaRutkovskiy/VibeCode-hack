@@ -4,6 +4,8 @@ bibas and bobas two dolboebas
 
 Перейдите в папку docker-images и соберите оттуда:
 
+```cd VibeCode-hack\backend\app\problems_manager\code_run_and_check\docker-images```
+
 ```docker build -t sandbox-cpp:latest -f cpp/Dockerfile .```
 
 ```docker build -t sandbox-python:latest -f python/Dockerfile .```
@@ -17,5 +19,6 @@ bibas and bobas two dolboebas
 - python3 -m http.server 5500
 
 - site: http://127.0.0.1:5500
+
 
 
